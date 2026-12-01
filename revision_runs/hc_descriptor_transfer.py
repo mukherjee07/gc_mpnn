@@ -1,0 +1,237 @@
+#!/usr/bin/env python
+# coding: utf-8
+"""
+Hydrocarbon test with different gas inputs (Comments 1.3, 2.3, 3.6): parity plots and the
+level analysis, on the corrected hydrocarbon set (hc_reinfer.py).
+
+The six-gas model (trained on He, H2, N2, O2, CH4 and CO2) was run with four gas inputs, five
+runs each (seed 42 and seeds 1-4): d + Vd (Kinetic), d only, Vd only and d + Pc. Every run
+predicts all 11 gases for each of the 63 hydrocarbon-test entries, so for the same polymers we
+can see where the model places each hydrocarbon relative to its own predictions for the
+training gases. The 11 polymer-silver salt complexes (C3H6 and C3H8 only) are drawn as open
+symbols and left out of every metric and of the level analysis.
+
+Outputs
+  <figures>/Figure_9_hc_Kinetic.{pdf,png}    main text: Kinetic parity, seed-42 (original) run
+  <figures>/Figure_10_hc_Vd_only.{pdf,png}   main text: Vd-only parity, seed-42 run
+  <figures>/SI_hc_parity_inputs.{pdf,png}    SI: parity for the four gas inputs, seed-42 runs
+  <summary>/hydrocarbon_levels.txt           predicted and measured level of each hydrocarbon
+                                             relative to the model's CH4 and CO2 predictions
+
+Usage:  python hc_descriptor_transfer.py --results <revision_results> --figures <dir> --summary <dir>
+"""
+import argparse
+import os
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+import numpy as np
+import pandas as pd
+from scipy.stats import pearsonr
+from sklearn.metrics import r2_score
+
+HC = ['C2H4', 'C2H6', 'C3H6', 'C3H8', 'n-C4H10']
+HC_TEX = {'C2H4': r'C$_2$H$_4$', 'C2H6': r'C$_2$H$_6$', 'C3H6': r'C$_3$H$_6$',
+          'C3H8': r'C$_3$H$_8$', 'n-C4H10': r'$n$-C$_4$H$_{10}$'}
+# Colours of the original hydrocarbon figure (Figures/7/Figure_8.ipynb)
+HC_COLORS = {'C2H4': '#00b4d8', 'C2H6': '#e63946', 'C3H6': '#f4a261',
+             'C3H8': '#2d6a4f', 'n-C4H10': '#c77dff'}
+INPUTS = ['d + Vd', 'd only', 'Vd only', 'd + Pc']
+INPUT_TEX = {'d + Vd': r'$d$ + $V_d$ (Kinetic)', 'd only': r'$d$ only',
+             'Vd only': r'$V_d$ only', 'd + Pc': r'$d$ + $P_c$'}
+SHORT_TEX = {'d + Vd': 'Kinetic', 'Vd only': r'$V_d$ only'}
+TAGS = {'d + Vd': 'Kinetic', 'd only': 'Kinetic_d', 'Vd only': 'Kinetic_Vd', 'd + Pc': 'Kinetic_d_Pc'}
+SEEDS = [42, 1, 2, 3, 4]
+SPINE = '#2d3436'
+
+
+def sources(R):
+    return {inp: {s: os.path.join(R, 'hc_corrected', f'allsix_{tag}_s{s}', 'inference_predictions_all.csv')
+                  for s in SEEDS} for inp, tag in TAGS.items()}
+
+
+def load(path):
+    d = pd.read_csv(path)
+    d['entry'] = np.arange(len(d)) // 11          # 11 gas rows per test entry, in file order
+    d['complex'] = d.smiles_2.fillna('').str.contains('Ag')
+    return d
+
+
+def metrics(y, f):
+    return {'r2': r2_score(y, f), 'r': pearsonr(y, f)[0], 'mae': np.mean(np.abs(f - y)),
+            'bias': np.mean(f - y)}
+
+
+def test_rows(d, hc):
+    return d[(d.gas == hc) & d.y_true_log10.notna()]
+
+
+def levels(src):
+    """Per run and hydrocarbon (without the salt complexes): metrics, and the predicted and
+    measured level relative to the model's own predictions for CH4 and CO2 on the same entries."""
+    rows = []
+    for inp in INPUTS:
+        for seed in SEEDS:
+            d = load(src[inp][seed])
+            wide = d.pivot_table(index='entry', columns='gas', values='y_pred_log10', aggfunc='first')
+            for hc in HC:
+                t = test_rows(d, hc)
+                t = t[~t.complex]
+                w = wide.loc[t.entry]
+                y, f = t.y_true_log10.to_numpy(), t.y_pred_log10.to_numpy()
+                r = {'input': inp, 'seed': seed, 'hc': hc, 'n': len(t)}
+                r.update(metrics(y, f))
+                r['pred_minus_CH4'] = np.mean(f - w['CH4'].to_numpy())
+                r['pred_minus_CO2'] = np.mean(f - w['CO2'].to_numpy())
+                r['exp_minus_CH4'] = np.mean(y - w['CH4'].to_numpy())
+                r['exp_minus_CO2'] = np.mean(y - w['CO2'].to_numpy())
+                rows.append(r)
+    return pd.DataFrame(rows)
+
+
+def style(ax, fs):
+    ax.tick_params(axis='both', labelsize=fs, direction='in', length=5, width=2,
+                   top=True, right=True)
+    for sp in ax.spines.values():
+        sp.set_linewidth(2.5)
+        sp.set_color(SPINE)
+
+
+def parity(ax, t, hc, lo, hi, s=90, lw=2.5):
+    n, c = t[~t.complex], t[t.complex]
+    ax.scatter(n.y_true_log10, n.y_pred_log10, s=s, alpha=0.85, color=HC_COLORS[hc],
+               edgecolors='black', linewidths=lw, zorder=2)
+    if len(c):
+        ax.scatter(c.y_true_log10, c.y_pred_log10, s=s, marker='^', facecolors='white',
+                   edgecolors=HC_COLORS[hc], linewidths=lw, zorder=3)
+    ax.plot([lo, hi], [lo, hi], ls='--', color='black', lw=1.5, zorder=1)
+    ax.set_xlim(lo, hi)
+    ax.set_ylim(lo, hi)
+
+
+def limits(frames):
+    v = np.concatenate([np.r_[d.y_true_log10, d.y_pred_log10] for d in frames])
+    lo, hi = v.min(), v.max()
+    pad = 0.06 * (hi - lo)
+    return lo - pad, hi + pad
+
+
+def main_figure(src, summ, inp, out):
+    d = load(src[inp][42])
+    fs = 18
+    fig, axes = plt.subplots(2, 3, figsize=(15, 9.5))
+    for idx, hc in enumerate(HC):
+        ax = axes.flat[idx]
+        t = test_rows(d, hc)
+        n = t[~t.complex]
+        m = metrics(n.y_true_log10.to_numpy(), n.y_pred_log10.to_numpy())
+        parity(ax, t, hc, *limits([t]))
+        style(ax, fs)
+        s = summ.loc[(inp, hc)]
+        ax.text(0.05, 0.89, HC_TEX[hc], transform=ax.transAxes, fontsize=fs + 2, fontweight='bold')
+        ax.text(0.05, 0.79, f"$R^2 = {m['r2']:.3f}$", transform=ax.transAxes, fontsize=fs)
+        ax.text(0.05, 0.70, f"$r = {m['r']:.3f}$", transform=ax.transAxes, fontsize=fs)
+        ax.text(0.05, 0.61, f'({SHORT_TEX[inp]})', transform=ax.transAxes, fontsize=fs - 2)
+        if idx % 3 == 0:
+            ax.set_ylabel(r'Predicted $p_i$ (log Barrer)', fontsize=fs)
+        if idx >= 2:
+            ax.set_xlabel(r'Experimental $p_i$ (log Barrer)', fontsize=fs)
+        print(f"{inp}, seed 42, {hc}: R2 {m['r2']:.3f} r {m['r']:.3f}; five runs "
+              f"{s.r2_mean:.3f} +/- {s.r2_sd:.3f}")
+        # Five-run values above the panel, so they never cover a point
+        ax.set_title(f"5-run mean: $R^2 = {s.r2_mean:.2f} \\pm {s.r2_sd:.2f}$, "
+                     f"MAE = {s.mae_mean:.2f}", fontsize=fs - 4, pad=8)
+    leg = axes.flat[5]
+    leg.axis('off')
+    leg.legend(handles=[Line2D([], [], ls='', marker='o', ms=11, mfc='0.6', mec='black', mew=2,
+                               label='Homopolymers and copolymers'),
+                        Line2D([], [], ls='', marker='^', ms=12, mfc='white', mec='0.3', mew=2,
+                               label='Polymer–silver salt complexes\n(not included in the metrics)')],
+               loc='center', fontsize=fs - 4, frameon=False)
+    fig.tight_layout(w_pad=2.5)
+    for ext in ('pdf', 'png'):
+        fig.savefig(f'{out}.{ext}', dpi=300, bbox_inches='tight')
+    print(f'Wrote {out}.pdf/.png')
+
+
+def si_figure(src, summ, out):
+    data = {inp: load(src[inp][42]) for inp in INPUTS}
+    fs = 13
+    fig, axes = plt.subplots(len(INPUTS), len(HC), figsize=(19, 15.5))
+    for j, hc in enumerate(HC):
+        ts = {inp: test_rows(data[inp], hc) for inp in INPUTS}
+        lo, hi = limits(list(ts.values()))
+        for i, inp in enumerate(INPUTS):
+            ax = axes[i, j]
+            parity(ax, ts[inp], hc, lo, hi, s=45, lw=1.5)
+            style(ax, fs)
+            s = summ.loc[(inp, hc)]
+            ax.text(0.05, 0.88, HC_TEX[hc], transform=ax.transAxes, fontsize=fs + 1,
+                    fontweight='bold')
+            ax.text(0.05, 0.77, INPUT_TEX[inp], transform=ax.transAxes, fontsize=fs - 1)
+            ax.set_title(f"$R^2 = {s.r2_mean:.2f} \\pm {s.r2_sd:.2f}$, bias = {s.bias_mean:+.2f}",
+                         fontsize=fs - 1, pad=6)
+            if j == 0:
+                ax.set_ylabel('Predicted $p_i$ (log Barrer)', fontsize=fs)
+            if i == len(INPUTS) - 1:
+                ax.set_xlabel('Experimental $p_i$ (log Barrer)', fontsize=fs)
+    fig.tight_layout()
+    for ext in ('pdf', 'png'):
+        fig.savefig(f'{out}.{ext}', dpi=300, bbox_inches='tight')
+    print(f'Wrote {out}.pdf/.png')
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('--results', required=True)
+    p.add_argument('--figures', required=True)
+    p.add_argument('--summary', required=True)
+    a = p.parse_args()
+    src = sources(a.results)
+    for inp in INPUTS:
+        for seed in SEEDS:
+            assert os.path.exists(src[inp][seed]), src[inp][seed]
+
+    lv = levels(src)
+    # Five-run means per input and hydrocarbon (each run over the same test samples)
+    g = lv.groupby(['input', 'hc'])
+    summ = g[['r2', 'r', 'mae', 'bias', 'pred_minus_CH4', 'pred_minus_CO2',
+              'exp_minus_CH4', 'exp_minus_CO2']].mean().add_suffix('_mean')
+    summ = summ.join(g[['r2', 'mae', 'bias']].std(ddof=1).add_suffix('_sd'))
+    summ['n'] = g['n'].first()
+
+    os.makedirs(a.figures, exist_ok=True)
+    os.makedirs(a.summary, exist_ok=True)
+    main_figure(src, summ, 'd + Vd', os.path.join(a.figures, 'Figure_9_hc_Kinetic'))
+    main_figure(src, summ, 'Vd only', os.path.join(a.figures, 'Figure_10_hc_Vd_only'))
+    si_figure(src, summ, os.path.join(a.figures, 'SI_hc_parity_inputs'))
+
+    n_all = int(lv[(lv.input == 'd + Vd') & (lv.seed == 42)].n.sum())
+    lines = ['Hydrocarbon test (corrected SMILES, without the 11 polymer-silver salt complexes),',
+             'six-gas model, four gas inputs (mean of 5 runs: seed 42 and 1-4).',
+             'pred-CH4 / pred-CO2: predicted log10 P of the hydrocarbon minus the same model\'s',
+             'prediction for CH4 / CO2 on the same entries; exp-CH4 / exp-CO2: the measured value',
+             'minus those predictions. All in log10 Barrer, averaged over the measured samples.', '']
+    cols = ['n', 'r2_mean', 'r2_sd', 'r_mean', 'mae_mean', 'bias_mean', 'pred_minus_CH4_mean',
+            'pred_minus_CO2_mean', 'exp_minus_CH4_mean', 'exp_minus_CO2_mean']
+    lines.append(summ[cols].round(3).to_string())
+    lines.append('')
+    w = lv.assign(**{c: lv[c] * lv.n for c in ['mae', 'bias', 'pred_minus_CH4', 'pred_minus_CO2',
+                                                  'exp_minus_CH4', 'exp_minus_CO2']})
+    tot = w.groupby(['input', 'seed']).sum(numeric_only=True)
+    for c in ['mae', 'bias', 'pred_minus_CH4', 'pred_minus_CO2', 'exp_minus_CH4', 'exp_minus_CO2']:
+        tot[c] = tot[c] / tot['n']
+    allhc = tot.groupby('input')[['mae', 'bias', 'pred_minus_CH4', 'pred_minus_CO2',
+                                  'exp_minus_CH4', 'exp_minus_CO2']].mean()
+    lines.append(f'All {n_all} samples (sample-weighted, mean of 5 runs):')
+    lines.append(allhc.round(3).to_string())
+    txt = '\n'.join(lines)
+    print(txt)
+    open(os.path.join(a.summary, 'hydrocarbon_levels.txt'), 'w').write(txt + '\n')
+
+
+if __name__ == '__main__':
+    main()

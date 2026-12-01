@@ -1,0 +1,77 @@
+# Batch 2: d-only and Vd-only hydrocarbon test, d-only seeds, thermodynamic and electrostatic single-descriptor ablation
+seeds_Kinetic_d_CO2_s1 --mode logo --experiment Kinetic_d --test-gas CO2 --params params/Kinetic_CO2.json --seed 1
+seeds_Kinetic_d_CO2_s2 --mode logo --experiment Kinetic_d --test-gas CO2 --params params/Kinetic_CO2.json --seed 2
+seeds_Kinetic_d_CO2_s3 --mode logo --experiment Kinetic_d --test-gas CO2 --params params/Kinetic_CO2.json --seed 3
+seeds_Kinetic_d_CO2_s4 --mode logo --experiment Kinetic_d --test-gas CO2 --params params/Kinetic_CO2.json --seed 4
+seeds_allsix_Kinetic_d_s42 --mode allsix --experiment Kinetic_d --params params/all6_Kinetic.json --seed 42
+seeds_allsix_Kinetic_d_s1 --mode allsix --experiment Kinetic_d --params params/all6_Kinetic.json --seed 1
+seeds_allsix_Kinetic_d_s2 --mode allsix --experiment Kinetic_d --params params/all6_Kinetic.json --seed 2
+seeds_allsix_Kinetic_d_s3 --mode allsix --experiment Kinetic_d --params params/all6_Kinetic.json --seed 3
+seeds_allsix_Kinetic_d_s4 --mode allsix --experiment Kinetic_d --params params/all6_Kinetic.json --seed 4
+seeds_allsix_Kinetic_Vd_s42 --mode allsix --experiment Kinetic_Vd --params params/all6_Kinetic.json --seed 42
+seeds_allsix_Kinetic_Vd_s1 --mode allsix --experiment Kinetic_Vd --params params/all6_Kinetic.json --seed 1
+seeds_allsix_Kinetic_Vd_s2 --mode allsix --experiment Kinetic_Vd --params params/all6_Kinetic.json --seed 2
+seeds_allsix_Kinetic_Vd_s3 --mode allsix --experiment Kinetic_Vd --params params/all6_Kinetic.json --seed 3
+seeds_allsix_Kinetic_Vd_s4 --mode allsix --experiment Kinetic_Vd --params params/all6_Kinetic.json --seed 4
+single_Thermodynamic_sigma_CO2 --mode logo --experiment Thermodynamic_sigma --test-gas CO2 --params params/Thermodynamic_CO2.json --seed 42
+single_Thermodynamic_epsilon_CO2 --mode logo --experiment Thermodynamic_epsilon --test-gas CO2 --params params/Thermodynamic_CO2.json --seed 42
+single_Thermodynamic_omega_CO2 --mode logo --experiment Thermodynamic_omega --test-gas CO2 --params params/Thermodynamic_CO2.json --seed 42
+single_Thermodynamic_Tc_CO2 --mode logo --experiment Thermodynamic_Tc --test-gas CO2 --params params/Thermodynamic_CO2.json --seed 42
+single_Thermodynamic_Pc_CO2 --mode logo --experiment Thermodynamic_Pc --test-gas CO2 --params params/Thermodynamic_CO2.json --seed 42
+single_Electrostatics_q_CO2 --mode logo --experiment Electrostatics_q --test-gas CO2 --params params/Electrostatics_CO2.json --seed 42
+single_Electrostatics_alpha_CO2 --mode logo --experiment Electrostatics_alpha --test-gas CO2 --params params/Electrostatics_CO2.json --seed 42
+single_Thermodynamic_sigma_CH4 --mode logo --experiment Thermodynamic_sigma --test-gas CH4 --params params/Thermodynamic_CH4.json --seed 42
+single_Thermodynamic_epsilon_CH4 --mode logo --experiment Thermodynamic_epsilon --test-gas CH4 --params params/Thermodynamic_CH4.json --seed 42
+single_Thermodynamic_omega_CH4 --mode logo --experiment Thermodynamic_omega --test-gas CH4 --params params/Thermodynamic_CH4.json --seed 42
+single_Thermodynamic_Tc_CH4 --mode logo --experiment Thermodynamic_Tc --test-gas CH4 --params params/Thermodynamic_CH4.json --seed 42
+single_Thermodynamic_Pc_CH4 --mode logo --experiment Thermodynamic_Pc --test-gas CH4 --params params/Thermodynamic_CH4.json --seed 42
+seeds_Kinetic_d_He_s1 --mode logo --experiment Kinetic_d --test-gas He --params params/Kinetic_He.json --seed 1
+seeds_Kinetic_d_He_s2 --mode logo --experiment Kinetic_d --test-gas He --params params/Kinetic_He.json --seed 2
+seeds_Kinetic_d_He_s3 --mode logo --experiment Kinetic_d --test-gas He --params params/Kinetic_He.json --seed 3
+seeds_Kinetic_d_He_s4 --mode logo --experiment Kinetic_d --test-gas He --params params/Kinetic_He.json --seed 4
+seeds_Kinetic_d_H2_s1 --mode logo --experiment Kinetic_d --test-gas H2 --params params/Kinetic_H2.json --seed 1
+seeds_Kinetic_d_H2_s2 --mode logo --experiment Kinetic_d --test-gas H2 --params params/Kinetic_H2.json --seed 2
+seeds_Kinetic_d_H2_s3 --mode logo --experiment Kinetic_d --test-gas H2 --params params/Kinetic_H2.json --seed 3
+seeds_Kinetic_d_H2_s4 --mode logo --experiment Kinetic_d --test-gas H2 --params params/Kinetic_H2.json --seed 4
+seeds_Kinetic_d_CH4_s1 --mode logo --experiment Kinetic_d --test-gas CH4 --params params/Kinetic_CH4.json --seed 1
+seeds_Kinetic_d_CH4_s2 --mode logo --experiment Kinetic_d --test-gas CH4 --params params/Kinetic_CH4.json --seed 2
+seeds_Kinetic_d_CH4_s3 --mode logo --experiment Kinetic_d --test-gas CH4 --params params/Kinetic_CH4.json --seed 3
+seeds_Kinetic_d_CH4_s4 --mode logo --experiment Kinetic_d --test-gas CH4 --params params/Kinetic_CH4.json --seed 4
+single_Thermodynamic_sigma_He --mode logo --experiment Thermodynamic_sigma --test-gas He --params params/Thermodynamic_He.json --seed 42
+single_Thermodynamic_sigma_H2 --mode logo --experiment Thermodynamic_sigma --test-gas H2 --params params/Thermodynamic_H2.json --seed 42
+single_Thermodynamic_sigma_O2 --mode logo --experiment Thermodynamic_sigma --test-gas O2 --params params/Thermodynamic_O2.json --seed 42
+single_Thermodynamic_epsilon_He --mode logo --experiment Thermodynamic_epsilon --test-gas He --params params/Thermodynamic_He.json --seed 42
+single_Thermodynamic_epsilon_H2 --mode logo --experiment Thermodynamic_epsilon --test-gas H2 --params params/Thermodynamic_H2.json --seed 42
+single_Thermodynamic_epsilon_O2 --mode logo --experiment Thermodynamic_epsilon --test-gas O2 --params params/Thermodynamic_O2.json --seed 42
+single_Thermodynamic_omega_He --mode logo --experiment Thermodynamic_omega --test-gas He --params params/Thermodynamic_He.json --seed 42
+single_Thermodynamic_omega_H2 --mode logo --experiment Thermodynamic_omega --test-gas H2 --params params/Thermodynamic_H2.json --seed 42
+single_Thermodynamic_omega_O2 --mode logo --experiment Thermodynamic_omega --test-gas O2 --params params/Thermodynamic_O2.json --seed 42
+single_Thermodynamic_Tc_He --mode logo --experiment Thermodynamic_Tc --test-gas He --params params/Thermodynamic_He.json --seed 42
+single_Thermodynamic_Tc_H2 --mode logo --experiment Thermodynamic_Tc --test-gas H2 --params params/Thermodynamic_H2.json --seed 42
+single_Thermodynamic_Tc_O2 --mode logo --experiment Thermodynamic_Tc --test-gas O2 --params params/Thermodynamic_O2.json --seed 42
+single_Thermodynamic_Pc_He --mode logo --experiment Thermodynamic_Pc --test-gas He --params params/Thermodynamic_He.json --seed 42
+single_Thermodynamic_Pc_H2 --mode logo --experiment Thermodynamic_Pc --test-gas H2 --params params/Thermodynamic_H2.json --seed 42
+single_Thermodynamic_Pc_O2 --mode logo --experiment Thermodynamic_Pc --test-gas O2 --params params/Thermodynamic_O2.json --seed 42
+single_Electrostatics_q_He --mode logo --experiment Electrostatics_q --test-gas He --params params/Electrostatics_He.json --seed 42
+single_Electrostatics_q_N2 --mode logo --experiment Electrostatics_q --test-gas N2 --params params/Electrostatics_N2.json --seed 42
+single_Electrostatics_alpha_He --mode logo --experiment Electrostatics_alpha --test-gas He --params params/Electrostatics_He.json --seed 42
+single_Electrostatics_alpha_N2 --mode logo --experiment Electrostatics_alpha --test-gas N2 --params params/Electrostatics_N2.json --seed 42
+seeds_Kinetic_d_N2_s1 --mode logo --experiment Kinetic_d --test-gas N2 --params params/Kinetic_N2.json --seed 1
+seeds_Kinetic_d_N2_s2 --mode logo --experiment Kinetic_d --test-gas N2 --params params/Kinetic_N2.json --seed 2
+seeds_Kinetic_d_N2_s3 --mode logo --experiment Kinetic_d --test-gas N2 --params params/Kinetic_N2.json --seed 3
+seeds_Kinetic_d_N2_s4 --mode logo --experiment Kinetic_d --test-gas N2 --params params/Kinetic_N2.json --seed 4
+seeds_Kinetic_d_O2_s1 --mode logo --experiment Kinetic_d --test-gas O2 --params params/Kinetic_O2.json --seed 1
+seeds_Kinetic_d_O2_s2 --mode logo --experiment Kinetic_d --test-gas O2 --params params/Kinetic_O2.json --seed 2
+seeds_Kinetic_d_O2_s3 --mode logo --experiment Kinetic_d --test-gas O2 --params params/Kinetic_O2.json --seed 3
+seeds_Kinetic_d_O2_s4 --mode logo --experiment Kinetic_d --test-gas O2 --params params/Kinetic_O2.json --seed 4
+single_Thermodynamic_sigma_N2 --mode logo --experiment Thermodynamic_sigma --test-gas N2 --params params/Thermodynamic_N2.json --seed 42
+single_Thermodynamic_epsilon_N2 --mode logo --experiment Thermodynamic_epsilon --test-gas N2 --params params/Thermodynamic_N2.json --seed 42
+single_Thermodynamic_omega_N2 --mode logo --experiment Thermodynamic_omega --test-gas N2 --params params/Thermodynamic_N2.json --seed 42
+single_Thermodynamic_Tc_N2 --mode logo --experiment Thermodynamic_Tc --test-gas N2 --params params/Thermodynamic_N2.json --seed 42
+single_Thermodynamic_Pc_N2 --mode logo --experiment Thermodynamic_Pc --test-gas N2 --params params/Thermodynamic_N2.json --seed 42
+single_Electrostatics_q_H2 --mode logo --experiment Electrostatics_q --test-gas H2 --params params/Electrostatics_H2.json --seed 42
+single_Electrostatics_q_O2 --mode logo --experiment Electrostatics_q --test-gas O2 --params params/Electrostatics_O2.json --seed 42
+single_Electrostatics_q_CH4 --mode logo --experiment Electrostatics_q --test-gas CH4 --params params/Electrostatics_CH4.json --seed 42
+single_Electrostatics_alpha_H2 --mode logo --experiment Electrostatics_alpha --test-gas H2 --params params/Electrostatics_H2.json --seed 42
+single_Electrostatics_alpha_O2 --mode logo --experiment Electrostatics_alpha --test-gas O2 --params params/Electrostatics_O2.json --seed 42
+single_Electrostatics_alpha_CH4 --mode logo --experiment Electrostatics_alpha --test-gas CH4 --params params/Electrostatics_CH4.json --seed 42

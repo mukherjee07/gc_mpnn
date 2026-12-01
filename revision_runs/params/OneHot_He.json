@@ -1,0 +1,14 @@
+{
+  "params": {
+    "learning_rate": 0.0023243429302459294,
+    "l2_lambda": 0.0033454731873016207,
+    "hidden_dim": 64,
+    "num_mp_layers": 5,
+    "fusion_dim": 256,
+    "dropout": 0.13107059530365706,
+    "pooling": "attention",
+    "batch_size": 64
+  },
+  "best_hpo_mse": 0.14017018121634162,
+  "source": "Paper/GC_conditioned_ML/Figures/4/logo_with_optuna_round_five/He/v5.0/OneHot_best_params.json (original search; its predictions reproduce the published OHE R2)"
+}

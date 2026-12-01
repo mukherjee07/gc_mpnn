@@ -1,0 +1,12 @@
+# Dev-queue pilot: line 1 alone, then lines 2-9 together, then the rest
+pilot_single_Kinetic_CO2 --mode logo --experiment Kinetic --test-gas CO2 --params params/Kinetic_CO2.json --seed 42 --epochs 5
+pilot_pack1_Kinetic_CO2 --mode logo --experiment Kinetic --test-gas CO2 --params params/Kinetic_CO2.json --seed 101 --epochs 5
+pilot_pack2_Kinetic_CO2 --mode logo --experiment Kinetic --test-gas CO2 --params params/Kinetic_CO2.json --seed 102 --epochs 5
+pilot_pack3_Kinetic_CO2 --mode logo --experiment Kinetic --test-gas CO2 --params params/Kinetic_CO2.json --seed 103 --epochs 5
+pilot_pack4_Kinetic_CO2 --mode logo --experiment Kinetic --test-gas CO2 --params params/Kinetic_CO2.json --seed 104 --epochs 5
+pilot_pack5_Kinetic_CO2 --mode logo --experiment Kinetic --test-gas CO2 --params params/Kinetic_CO2.json --seed 105 --epochs 5
+pilot_pack6_Kinetic_CO2 --mode logo --experiment Kinetic --test-gas CO2 --params params/Kinetic_CO2.json --seed 106 --epochs 5
+pilot_pack7_Kinetic_CO2 --mode logo --experiment Kinetic --test-gas CO2 --params params/Kinetic_CO2.json --seed 107 --epochs 5
+pilot_pack8_Kinetic_CO2 --mode logo --experiment Kinetic --test-gas CO2 --params params/Kinetic_CO2.json --seed 108 --epochs 5
+pilot_Full_N2 --mode logo --experiment Full --test-gas N2 --params params/Full_N2.json --seed 42 --epochs 2
+pilot_allsix --mode allsix --experiment Kinetic --params params/all6_Kinetic.json --seed 42 --epochs 2

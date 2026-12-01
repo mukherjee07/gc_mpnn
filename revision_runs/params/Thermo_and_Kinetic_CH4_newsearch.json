@@ -1,0 +1,19 @@
+{
+  "params": {
+    "learning_rate": 0.0006797737894287534,
+    "l2_lambda": 0.004266986718283628,
+    "hidden_dim": 64,
+    "num_mp_layers": 7,
+    "fusion_dim": 512,
+    "dropout": 0.01526380736815104,
+    "pooling": "mean",
+    "batch_size": 128
+  },
+  "best_hpo_mse": 0.0877770080921463,
+  "experiment": "Thermo_and_Kinetic",
+  "test_gas": "CH4",
+  "n_complete": 82,
+  "n_pruned": 0,
+  "search": "parallel TPE (constant liar), original objective and search space",
+  "source": "gcmpnn_retune_Thermo_and_Kinetic_CH4_3600219.tar.gz (new search with the corrected N2 Pc; its seed-42 final run is the value in Figure 4)"
+}

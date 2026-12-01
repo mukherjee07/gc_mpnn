@@ -1,0 +1,13 @@
+# Comment 1.3 (optional): single kinetic descriptor ablation
+single_Kinetic_d_CO2 --mode logo --experiment Kinetic_d --test-gas CO2 --params params/Kinetic_CO2.json --seed 42
+single_Kinetic_Vd_CO2 --mode logo --experiment Kinetic_Vd --test-gas CO2 --params params/Kinetic_CO2.json --seed 42
+single_Kinetic_d_He --mode logo --experiment Kinetic_d --test-gas He --params params/Kinetic_He.json --seed 42
+single_Kinetic_d_H2 --mode logo --experiment Kinetic_d --test-gas H2 --params params/Kinetic_H2.json --seed 42
+single_Kinetic_d_CH4 --mode logo --experiment Kinetic_d --test-gas CH4 --params params/Kinetic_CH4.json --seed 42
+single_Kinetic_Vd_He --mode logo --experiment Kinetic_Vd --test-gas He --params params/Kinetic_He.json --seed 42
+single_Kinetic_Vd_H2 --mode logo --experiment Kinetic_Vd --test-gas H2 --params params/Kinetic_H2.json --seed 42
+single_Kinetic_Vd_CH4 --mode logo --experiment Kinetic_Vd --test-gas CH4 --params params/Kinetic_CH4.json --seed 42
+single_Kinetic_d_N2 --mode logo --experiment Kinetic_d --test-gas N2 --params params/Kinetic_N2.json --seed 42
+single_Kinetic_d_O2 --mode logo --experiment Kinetic_d --test-gas O2 --params params/Kinetic_O2.json --seed 42
+single_Kinetic_Vd_N2 --mode logo --experiment Kinetic_Vd --test-gas N2 --params params/Kinetic_N2.json --seed 42
+single_Kinetic_Vd_O2 --mode logo --experiment Kinetic_Vd --test-gas O2 --params params/Kinetic_O2.json --seed 42

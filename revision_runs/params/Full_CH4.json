@@ -1,0 +1,13 @@
+{
+  "params": {
+    "learning_rate": 0.0016353524261877954,
+    "l2_lambda": 0.0003079696741975597,
+    "hidden_dim": 64,
+    "num_mp_layers": 6,
+    "fusion_dim": 256,
+    "dropout": 0.07259385333282246,
+    "pooling": "attention",
+    "batch_size": 128
+  },
+  "best_hpo_mse": 0.14880767283066115
+}

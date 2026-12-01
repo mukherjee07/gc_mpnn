@@ -1,0 +1,29 @@
+# d + Pc, stage 2: seeds 1-4 (submit after the seven Kinetic_d_Pc re-tune jobs)
+seeds_Kinetic_d_Pc_He_s1 --mode logo --experiment Kinetic_d_Pc --test-gas He --params $RUN_ROOT/retune_Kinetic_d_Pc_He_study/Kinetic_d_Pc_He_best_params.json --seed 1
+seeds_Kinetic_d_Pc_He_s2 --mode logo --experiment Kinetic_d_Pc --test-gas He --params $RUN_ROOT/retune_Kinetic_d_Pc_He_study/Kinetic_d_Pc_He_best_params.json --seed 2
+seeds_Kinetic_d_Pc_He_s3 --mode logo --experiment Kinetic_d_Pc --test-gas He --params $RUN_ROOT/retune_Kinetic_d_Pc_He_study/Kinetic_d_Pc_He_best_params.json --seed 3
+seeds_Kinetic_d_Pc_He_s4 --mode logo --experiment Kinetic_d_Pc --test-gas He --params $RUN_ROOT/retune_Kinetic_d_Pc_He_study/Kinetic_d_Pc_He_best_params.json --seed 4
+seeds_Kinetic_d_Pc_H2_s1 --mode logo --experiment Kinetic_d_Pc --test-gas H2 --params $RUN_ROOT/retune_Kinetic_d_Pc_H2_study/Kinetic_d_Pc_H2_best_params.json --seed 1
+seeds_Kinetic_d_Pc_H2_s2 --mode logo --experiment Kinetic_d_Pc --test-gas H2 --params $RUN_ROOT/retune_Kinetic_d_Pc_H2_study/Kinetic_d_Pc_H2_best_params.json --seed 2
+seeds_Kinetic_d_Pc_H2_s3 --mode logo --experiment Kinetic_d_Pc --test-gas H2 --params $RUN_ROOT/retune_Kinetic_d_Pc_H2_study/Kinetic_d_Pc_H2_best_params.json --seed 3
+seeds_Kinetic_d_Pc_H2_s4 --mode logo --experiment Kinetic_d_Pc --test-gas H2 --params $RUN_ROOT/retune_Kinetic_d_Pc_H2_study/Kinetic_d_Pc_H2_best_params.json --seed 4
+seeds_Kinetic_d_Pc_N2_s1 --mode logo --experiment Kinetic_d_Pc --test-gas N2 --params $RUN_ROOT/retune_Kinetic_d_Pc_N2_study/Kinetic_d_Pc_N2_best_params.json --seed 1
+seeds_Kinetic_d_Pc_N2_s2 --mode logo --experiment Kinetic_d_Pc --test-gas N2 --params $RUN_ROOT/retune_Kinetic_d_Pc_N2_study/Kinetic_d_Pc_N2_best_params.json --seed 2
+seeds_Kinetic_d_Pc_N2_s3 --mode logo --experiment Kinetic_d_Pc --test-gas N2 --params $RUN_ROOT/retune_Kinetic_d_Pc_N2_study/Kinetic_d_Pc_N2_best_params.json --seed 3
+seeds_Kinetic_d_Pc_N2_s4 --mode logo --experiment Kinetic_d_Pc --test-gas N2 --params $RUN_ROOT/retune_Kinetic_d_Pc_N2_study/Kinetic_d_Pc_N2_best_params.json --seed 4
+seeds_Kinetic_d_Pc_O2_s1 --mode logo --experiment Kinetic_d_Pc --test-gas O2 --params $RUN_ROOT/retune_Kinetic_d_Pc_O2_study/Kinetic_d_Pc_O2_best_params.json --seed 1
+seeds_Kinetic_d_Pc_O2_s2 --mode logo --experiment Kinetic_d_Pc --test-gas O2 --params $RUN_ROOT/retune_Kinetic_d_Pc_O2_study/Kinetic_d_Pc_O2_best_params.json --seed 2
+seeds_Kinetic_d_Pc_O2_s3 --mode logo --experiment Kinetic_d_Pc --test-gas O2 --params $RUN_ROOT/retune_Kinetic_d_Pc_O2_study/Kinetic_d_Pc_O2_best_params.json --seed 3
+seeds_Kinetic_d_Pc_O2_s4 --mode logo --experiment Kinetic_d_Pc --test-gas O2 --params $RUN_ROOT/retune_Kinetic_d_Pc_O2_study/Kinetic_d_Pc_O2_best_params.json --seed 4
+seeds_Kinetic_d_Pc_CH4_s1 --mode logo --experiment Kinetic_d_Pc --test-gas CH4 --params $RUN_ROOT/retune_Kinetic_d_Pc_CH4_study/Kinetic_d_Pc_CH4_best_params.json --seed 1
+seeds_Kinetic_d_Pc_CH4_s2 --mode logo --experiment Kinetic_d_Pc --test-gas CH4 --params $RUN_ROOT/retune_Kinetic_d_Pc_CH4_study/Kinetic_d_Pc_CH4_best_params.json --seed 2
+seeds_Kinetic_d_Pc_CH4_s3 --mode logo --experiment Kinetic_d_Pc --test-gas CH4 --params $RUN_ROOT/retune_Kinetic_d_Pc_CH4_study/Kinetic_d_Pc_CH4_best_params.json --seed 3
+seeds_Kinetic_d_Pc_CH4_s4 --mode logo --experiment Kinetic_d_Pc --test-gas CH4 --params $RUN_ROOT/retune_Kinetic_d_Pc_CH4_study/Kinetic_d_Pc_CH4_best_params.json --seed 4
+seeds_Kinetic_d_Pc_CO2_s1 --mode logo --experiment Kinetic_d_Pc --test-gas CO2 --params $RUN_ROOT/retune_Kinetic_d_Pc_CO2_study/Kinetic_d_Pc_CO2_best_params.json --seed 1
+seeds_Kinetic_d_Pc_CO2_s2 --mode logo --experiment Kinetic_d_Pc --test-gas CO2 --params $RUN_ROOT/retune_Kinetic_d_Pc_CO2_study/Kinetic_d_Pc_CO2_best_params.json --seed 2
+seeds_Kinetic_d_Pc_CO2_s3 --mode logo --experiment Kinetic_d_Pc --test-gas CO2 --params $RUN_ROOT/retune_Kinetic_d_Pc_CO2_study/Kinetic_d_Pc_CO2_best_params.json --seed 3
+seeds_Kinetic_d_Pc_CO2_s4 --mode logo --experiment Kinetic_d_Pc --test-gas CO2 --params $RUN_ROOT/retune_Kinetic_d_Pc_CO2_study/Kinetic_d_Pc_CO2_best_params.json --seed 4
+seeds_allsix_Kinetic_d_Pc_s1 --mode allsix --experiment Kinetic_d_Pc --params $RUN_ROOT/retune_Kinetic_d_Pc_all6_study/Kinetic_d_Pc_all6_best_params.json --seed 1
+seeds_allsix_Kinetic_d_Pc_s2 --mode allsix --experiment Kinetic_d_Pc --params $RUN_ROOT/retune_Kinetic_d_Pc_all6_study/Kinetic_d_Pc_all6_best_params.json --seed 2
+seeds_allsix_Kinetic_d_Pc_s3 --mode allsix --experiment Kinetic_d_Pc --params $RUN_ROOT/retune_Kinetic_d_Pc_all6_study/Kinetic_d_Pc_all6_best_params.json --seed 3
+seeds_allsix_Kinetic_d_Pc_s4 --mode allsix --experiment Kinetic_d_Pc --params $RUN_ROOT/retune_Kinetic_d_Pc_all6_study/Kinetic_d_Pc_all6_best_params.json --seed 4

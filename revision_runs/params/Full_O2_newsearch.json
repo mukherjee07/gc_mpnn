@@ -1,0 +1,19 @@
+{
+  "params": {
+    "learning_rate": 5.4158087459785005e-05,
+    "l2_lambda": 0.000238126399808504,
+    "hidden_dim": 512,
+    "num_mp_layers": 2,
+    "fusion_dim": 64,
+    "dropout": 0.026509542938546085,
+    "pooling": "sum",
+    "batch_size": 128
+  },
+  "best_hpo_mse": 0.1654700305827455,
+  "experiment": "Full",
+  "test_gas": "O2",
+  "n_complete": 153,
+  "n_pruned": 4,
+  "search": "parallel TPE (constant liar), original objective and search space",
+  "source": "gcmpnn_retune_Full_O2_3600220.tar.gz (new search with the corrected N2 Pc; its seed-42 final run is the value in Figure 4)"
+}

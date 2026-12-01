@@ -1,0 +1,59 @@
+# Comments 2.3 (seeds), 3.2 (corrected N2 Pc), 1.2 (polymer-only) and 3.4 (fingerprint-MLP baseline)
+fpmlp_Kinetic_He --mode fpmlp --experiment Kinetic --test-gas He --n-trials 75 --seed 42
+fpmlp_Kinetic_H2 --mode fpmlp --experiment Kinetic --test-gas H2 --n-trials 75 --seed 42
+fpmlp_Kinetic_N2 --mode fpmlp --experiment Kinetic --test-gas N2 --n-trials 75 --seed 42
+fpmlp_Kinetic_O2 --mode fpmlp --experiment Kinetic --test-gas O2 --n-trials 75 --seed 42
+fpmlp_Kinetic_CH4 --mode fpmlp --experiment Kinetic --test-gas CH4 --n-trials 75 --seed 42
+fpmlp_Kinetic_CO2 --mode fpmlp --experiment Kinetic --test-gas CO2 --n-trials 75 --seed 42
+seeds_Kinetic_CO2_s1 --mode logo --experiment Kinetic --test-gas CO2 --params params/Kinetic_CO2.json --seed 1
+seeds_Kinetic_CO2_s2 --mode logo --experiment Kinetic --test-gas CO2 --params params/Kinetic_CO2.json --seed 2
+seeds_Kinetic_CO2_s3 --mode logo --experiment Kinetic --test-gas CO2 --params params/Kinetic_CO2.json --seed 3
+seeds_Kinetic_CO2_s4 --mode logo --experiment Kinetic --test-gas CO2 --params params/Kinetic_CO2.json --seed 4
+pc_Full_CO2 --mode logo --experiment Full --test-gas CO2 --params params/Full_CO2.json --seed 42
+polyonly_CO2 --mode logo --experiment PolymerOnly --test-gas CO2 --params params/Kinetic_CO2.json --seed 42
+seeds_allsix_Kinetic_s1 --mode allsix --experiment Kinetic --params params/all6_Kinetic.json --seed 1
+seeds_allsix_Kinetic_s2 --mode allsix --experiment Kinetic --params params/all6_Kinetic.json --seed 2
+seeds_allsix_Kinetic_s3 --mode allsix --experiment Kinetic --params params/all6_Kinetic.json --seed 3
+seeds_allsix_Kinetic_s4 --mode allsix --experiment Kinetic --params params/all6_Kinetic.json --seed 4
+pc_Thermodynamic_CO2 --mode logo --experiment Thermodynamic --test-gas CO2 --params params/Thermodynamic_CO2.json --seed 42
+pc_Thermodynamic_CH4 --mode logo --experiment Thermodynamic --test-gas CH4 --params params/Thermodynamic_CH4.json --seed 42
+pc_Thermo_and_Kinetic_O2 --mode logo --experiment Thermo_and_Kinetic --test-gas O2 --params params/Thermo_and_Kinetic_O2.json --seed 42
+pc_Thermo_and_Kinetic_CO2 --mode logo --experiment Thermo_and_Kinetic --test-gas CO2 --params params/Thermo_and_Kinetic_CO2.json --seed 42
+seeds_Kinetic_He_s1 --mode logo --experiment Kinetic --test-gas He --params params/Kinetic_He.json --seed 1
+seeds_Kinetic_He_s2 --mode logo --experiment Kinetic --test-gas He --params params/Kinetic_He.json --seed 2
+seeds_Kinetic_He_s3 --mode logo --experiment Kinetic --test-gas He --params params/Kinetic_He.json --seed 3
+seeds_Kinetic_He_s4 --mode logo --experiment Kinetic --test-gas He --params params/Kinetic_He.json --seed 4
+seeds_Kinetic_H2_s1 --mode logo --experiment Kinetic --test-gas H2 --params params/Kinetic_H2.json --seed 1
+seeds_Kinetic_H2_s2 --mode logo --experiment Kinetic --test-gas H2 --params params/Kinetic_H2.json --seed 2
+seeds_Kinetic_H2_s3 --mode logo --experiment Kinetic --test-gas H2 --params params/Kinetic_H2.json --seed 3
+seeds_Kinetic_H2_s4 --mode logo --experiment Kinetic --test-gas H2 --params params/Kinetic_H2.json --seed 4
+seeds_Kinetic_CH4_s1 --mode logo --experiment Kinetic --test-gas CH4 --params params/Kinetic_CH4.json --seed 1
+seeds_Kinetic_CH4_s2 --mode logo --experiment Kinetic --test-gas CH4 --params params/Kinetic_CH4.json --seed 2
+seeds_Kinetic_CH4_s3 --mode logo --experiment Kinetic --test-gas CH4 --params params/Kinetic_CH4.json --seed 3
+seeds_Kinetic_CH4_s4 --mode logo --experiment Kinetic --test-gas CH4 --params params/Kinetic_CH4.json --seed 4
+pc_Thermodynamic_He --mode logo --experiment Thermodynamic --test-gas He --params params/Thermodynamic_He.json --seed 42
+pc_Thermodynamic_H2 --mode logo --experiment Thermodynamic --test-gas H2 --params params/Thermodynamic_H2.json --seed 42
+pc_Thermodynamic_O2 --mode logo --experiment Thermodynamic --test-gas O2 --params params/Thermodynamic_O2.json --seed 42
+pc_Thermo_and_Kinetic_He --mode logo --experiment Thermo_and_Kinetic --test-gas He --params params/Thermo_and_Kinetic_He.json --seed 42
+pc_Thermo_and_Kinetic_H2 --mode logo --experiment Thermo_and_Kinetic --test-gas H2 --params params/Thermo_and_Kinetic_H2.json --seed 42
+pc_Thermo_and_Kinetic_N2 --mode logo --experiment Thermo_and_Kinetic --test-gas N2 --params params/Thermo_and_Kinetic_N2.json --seed 42
+pc_Thermo_and_Kinetic_CH4 --mode logo --experiment Thermo_and_Kinetic --test-gas CH4 --params params/Thermo_and_Kinetic_CH4.json --seed 42
+pc_Full_He --mode logo --experiment Full --test-gas He --params params/Full_He.json --seed 42
+pc_Full_H2 --mode logo --experiment Full --test-gas H2 --params params/Full_H2.json --seed 42
+pc_Full_N2 --mode logo --experiment Full --test-gas N2 --params params/Full_N2.json --seed 42
+polyonly_He --mode logo --experiment PolymerOnly --test-gas He --params params/Kinetic_He.json --seed 42
+polyonly_H2 --mode logo --experiment PolymerOnly --test-gas H2 --params params/Kinetic_H2.json --seed 42
+polyonly_CH4 --mode logo --experiment PolymerOnly --test-gas CH4 --params params/Kinetic_CH4.json --seed 42
+seeds_Kinetic_N2_s1 --mode logo --experiment Kinetic --test-gas N2 --params params/Kinetic_N2.json --seed 1
+seeds_Kinetic_N2_s2 --mode logo --experiment Kinetic --test-gas N2 --params params/Kinetic_N2.json --seed 2
+seeds_Kinetic_N2_s3 --mode logo --experiment Kinetic --test-gas N2 --params params/Kinetic_N2.json --seed 3
+seeds_Kinetic_N2_s4 --mode logo --experiment Kinetic --test-gas N2 --params params/Kinetic_N2.json --seed 4
+seeds_Kinetic_O2_s1 --mode logo --experiment Kinetic --test-gas O2 --params params/Kinetic_O2.json --seed 1
+seeds_Kinetic_O2_s2 --mode logo --experiment Kinetic --test-gas O2 --params params/Kinetic_O2.json --seed 2
+seeds_Kinetic_O2_s3 --mode logo --experiment Kinetic --test-gas O2 --params params/Kinetic_O2.json --seed 3
+seeds_Kinetic_O2_s4 --mode logo --experiment Kinetic --test-gas O2 --params params/Kinetic_O2.json --seed 4
+pc_Thermodynamic_N2 --mode logo --experiment Thermodynamic --test-gas N2 --params params/Thermodynamic_N2.json --seed 42
+pc_Full_O2 --mode logo --experiment Full --test-gas O2 --params params/Full_O2.json --seed 42
+pc_Full_CH4 --mode logo --experiment Full --test-gas CH4 --params params/Full_CH4.json --seed 42
+polyonly_N2 --mode logo --experiment PolymerOnly --test-gas N2 --params params/Kinetic_N2.json --seed 42
+polyonly_O2 --mode logo --experiment PolymerOnly --test-gas O2 --params params/Kinetic_O2.json --seed 42
