@@ -56,6 +56,17 @@ def test_one_backward_pass_reaches_every_parameter(logo):
     assert model.mp_layers[0].msg_mlp[0].weight.grad.abs().sum() > 0
 
 
+def test_seed_fixes_the_initial_weights(logo):
+    """The five runs of each result differ only in the seed: the same seed gives the same model."""
+    def weights(seed):
+        logo['set_seeds'](seed)
+        return logo['GasConditionedMPNN'](**SMALL).state_dict()
+
+    a, b, c = weights(1), weights(1), weights(2)
+    assert all(torch.equal(a[k], b[k]) for k in a)
+    assert any(not torch.equal(a[k], c[k]) for k in a)
+
+
 def test_l2_penalty(logo):
     model = _model(logo, l2_lambda=0.01)
     norm = sum(torch.norm(p, 2) for p in model.parameters())

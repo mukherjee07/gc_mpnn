@@ -46,6 +46,15 @@ def test_final_test_uses_the_same_kinetic_descriptors():
         assert table[gas]['Vd'] == pytest.approx(ref[gas]['Vd'])
 
 
+def test_hydrocarbons_lie_beyond_the_training_gases_in_kinetic_diameter():
+    # Section 3.3: the five hydrocarbons (3.90-4.50 A) are larger than every training gas (CH4, 3.80 A),
+    # and C3H8 and n-C4H10 share the same d, so the hydrocarbon test is an extrapolation in d.
+    table = literal_constant('final_test/final_test_evaluation.py', 'GAS_PROPERTIES')
+    hydrocarbons = ['C2H4', 'C2H6', 'C3H6', 'C3H8', 'n-C4H10']
+    assert min(table[h]['d'] for h in hydrocarbons) > max(table[g]['d'] for g in GASES)
+    assert table['C3H8']['d'] == table['n-C4H10']['d'] == pytest.approx(4.30)
+
+
 def test_feature_vectors_have_the_declared_length(logo):
     for name, cfg in logo['EXPERIMENT_CONFIGS'].items():
         for gas in GASES:

@@ -115,20 +115,26 @@ means, and the README inside each folder for the other workflows.
 
 ## Tests
 
-The tests in `tests/` check that the model and its components work as intended, without training
-a model: they run on a CPU in a few seconds.
+The tests in `tests/` check that the model and its components work as intended. Apart from two short
+training runs, which run on GitHub Actions only, they train no model and run on a CPU in a few seconds.
 
 - **Gas descriptors**: the N2 critical pressure is 33.98 bar in every script, the descriptor table is
   the same in every script, and each descriptor set gives a feature vector of the declared length.
 - **Polymer graphs**: shapes of the node and edge features, bonds stored in both directions, and the
   dataset counts of the manuscript (3,454 permeability values from 715 polymers).
 - **Model**: the forward pass for each pooling type, late fusion (the polymer embedding does not
-  depend on the gas), and one backward pass that reaches every parameter.
+  depend on the gas), one backward pass that reaches every parameter, and the seed fixing the
+  initial weights.
+- **Invariance**: the prediction does not change when the atoms of a repeat unit are numbered in a
+  different order (randomized SMILES), or when other polymers share the batch.
 - **LOGO protocol**: the scalers are fitted on the training graphs only, and the inner
   hyperparameter search rotates over the five training gases and never sees the held-out gas.
-- **Pretrained model**: the checkpoint in `final_test/` reproduces its saved predictions, and the
+- **Pretrained model**: the checkpoint in `final_test/` reproduces its recorded training fit
+  (R² = 0.998 on the 3,454 values of the six gases) and every saved hydrocarbon prediction, and the
   two-component entries follow the mixing rule (Eq. 19 of the paper).
 - **Shared code**: the copies of the featurization and model code in each folder are identical.
+- **Short training runs** (GitHub Actions only): a small model fits a subset of the data, and one
+  inner fold of the hyperparameter search runs end to end.
 
 From the repository root, with the `poly_net` environment active:
 
@@ -137,7 +143,8 @@ pip install pytest
 pytest
 ```
 
-GitHub Actions runs the same tests on every push (`.github/workflows/tests.yml`).
+GitHub Actions runs the tests on every push, on Linux and macOS with Python 3.10 and 3.11
+(`.github/workflows/tests.yml`), and posts a table of the results on each run's page.
  
 ---
  
