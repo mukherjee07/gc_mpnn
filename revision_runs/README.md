@@ -33,10 +33,11 @@ gets its own nested-LOGO search (75 trials per held-out gas).
 | `job_hpo.slurm` | One re-tuning job per flagged case: search, then final training and test with the new settings. |
 | `job_d_pc.slurm` | Every d + Pc run in one job: seven searches side by side on one GPU, each followed by its final run and seeds 1-4. |
 | `tasks_seeds_sets.txt`, `job_stampede3.slurm` | Seeds 1-4 for the Thermodynamic, Thermo + Kinetic, Full, Electrostatic and one-hot sets (120 tasks), plus seed-42 reruns of Electrostatic and one-hot, on Stampede3 `rtx-small` (Comment 2.3). |
+| `summarize_seeds_sets.py` | Five-run means of all six descriptor sets (seed 42 + seeds 1-4) for Figure 4, Table 4, SI Tables S6 and S8 and the nearest-gas figure (writes `summary_seeds_sets/`). Job 3778266 finished 132/132. The seed-42 reruns do not reproduce the original Electrostatic and one-hot runs, because the original script seeds once at import and runs the whole Optuna search before the final training. They are reported as extra runs, not averaged in. |
 | `hc_reinfer.py` | Corrects the SMILES of the hydrocarbon test set (Comment 3.6; writes `data/new_test_set_corrected.csv`) and re-runs the hydrocarbon inference of every saved six-gas model, without retraining. `--check` first reproduces the saved predictions with the original SMILES. |
 | `hc_summarize.py` | Hydrocarbon metrics, bootstrap intervals, homopolymer / copolymer / salt-complex groups and the polymer-level overlap (Comment 3.5) on the corrected set. |
 | `hc_descriptor_transfer.py` | Hydrocarbon parity plots (Figures 9, 10 and S13) and the level analysis for the four gas inputs. |
-| `plot_fig1.py`, `plot_fig4.py`, `plot_fig5.py`, `plot_fig7.py`, `plot_nearest_gas.py`, `si_regen_figs.py` | The revised main-text and SI figures. |
+| `plot_fig1.py`, `plot_fig4.py`, `plot_fig5.py`, `plot_fig7.py`, `plot_nearest_gas.py`, `si_regen_figs.py`, `edit_fig3.py` | The revised main-text and SI figures (`edit_fig3.py` replaces three text blocks in the raster Figure 3). |
 | `make_revision_tables.py`, `response_line_refs.py` | LaTeX tables of the revised manuscript and SI, and page/line references for the response. |
 | `params/` | Saved best hyperparameters for each descriptor set and held-out gas (`*_newsearch.json`: the three new searches with the corrected N2 Pc). |
 | `reference/` | Original test predictions behind Figure 4, Table 3 and Table 5 (checked against the published R2). |

@@ -7,6 +7,7 @@ revision_results/, so every number in the tables can be traced to a file.
 Main text (written to <manuscript>/tables/):
   tab_logo_kinetic.tex     Table 3: Kinetic LOGO metrics, mean +/- SD over five runs
   tab_ablation.tex         new table: held-out R2 of GC-MPNN, its ablations and baselines
+                           (the descriptor-set rows use summary_seeds_sets, the five-run means)
   tab_hydrocarbons.tex     Table 5: hydrocarbon metrics, mean +/- SD over five runs
 SI (written to <SI>/tables/):
   tab_si_pc_correction.tex     original, corrected and re-tuned R2 (Comment 3.2)
@@ -119,9 +120,8 @@ def table_ablation(R):
     single = pd.read_csv(os.path.join(R, 'summary', 'single_descriptor.csv')).set_index('test_gas').loc[GASES]
     fp = pd.read_csv(os.path.join(R, 'summary', 'fp_mlp_baseline.csv')).set_index('test_gas').loc[GASES]
     po = pd.read_csv(os.path.join(R, 'summary', 'polymer_only.csv')).set_index('test_gas').loc[GASES]
-    am = os.path.join(R, 'summary', 'all_models_same_splits_R3.4.txt')
-    ohe_r2 = parse_model_table(am, 'R2').loc['GC-MPNN, one-hot (orig.)']
-    ohe_mae = parse_model_table(am, 'MAE').loc['GC-MPNN, one-hot (orig.)']
+    ohe = five_run_sets(R)
+    ohe = ohe[ohe.experiment == 'OneHot'].set_index('test_gas').loc[GASES]
 
     def five(key):
         x = dpc[dpc.gas_input == key].set_index('test_gas').loc[GASES]
@@ -134,7 +134,7 @@ def table_ablation(R):
         ('GC-MPNN', '$d$, $P_c$$^{a}$', '5', *five('d + Pc')),
         ('Fingerprint + gas$^{b}$', '$d$, $V_d$', '1', fp.r2_fp_mlp.to_numpy(), fp.mae_fp_mlp.to_numpy()),
         ('Polymer only$^{c}$', 'constant', '1', po.r2_polymer_only.to_numpy(), po.mae_polymer_only.to_numpy()),
-        ('One-hot encoding', 'gas label', '1', ohe_r2[GASES].to_numpy(), ohe_mae[GASES].to_numpy()),
+        ('One-hot encoding', 'gas label', '5', ohe.r2_mean.to_numpy(), ohe.mae_mean.to_numpy()),
     ]
     rows = []
     for name, gin, runs, r2, mae in models:
@@ -173,11 +173,19 @@ def table5(R, boot):
             + '\n'.join(rows) + '\n\\hline\n\\end{tabular*}\n')
 
 
+def five_run_sets(R):
+    """Five-run held-out metrics of the six descriptor sets (summarize_seeds_sets.py)."""
+    s = pd.read_csv(os.path.join(R, 'summary_seeds_sets', 'descriptor_sets_5run.csv'))
+    assert (s.n_runs == 5).all()
+    return s
+
+
 # ---------------------------------------------------------------------- SI
 def si_pc(R):
     pc = pd.read_csv(os.path.join(R, 'summary', 'pc_comparison.csv'))
     rt = pd.read_csv(os.path.join(R, 'summary_batch2', 'retune_comparison.csv'))
     rt = rt.set_index(['experiment', 'test_gas'])
+    five = five_run_sets(R)
     names = {'Thermodynamic': 'Thermodynamic', 'Thermo_and_Kinetic': 'Thermo + Kinetic', 'Full': 'Full'}
     rows = []
     for exp, label in names.items():
@@ -194,6 +202,9 @@ def si_pc(R):
                     + f' & {f(corr.mean())} \\\\')
         rows.append(f'{label}, corrected $P_c$, final & '
                     + ' & '.join(f(v) + m for v, m in zip(final, marks)) + f' & {f(final.mean())} \\\\')
+        x = five[five.experiment == exp].set_index('test_gas').loc[GASES]
+        rows.append(f'{label}, corrected $P_c$, final, mean of five runs & '
+                    + ' & '.join(pm(m, s) for m, s in zip(x.r2_mean, x.r2_sd)) + f' & {f(x.r2_mean.mean())} \\\\')
     return ('\\begin{tabular}{lccccccc}\n\\hline\nDescriptor set & He & H$_2$ & N$_2$ & O$_2$ & CH$_4$ & CO$_2$ & Mean \\\\\n'
             '\\hline\n' + '\n'.join(rows) + '\n\\hline\n\\end{tabular}\n')
 
@@ -235,10 +246,14 @@ def si_single(R):
              ('Thermodynamic', 'Tc', '$T_c$ only'), ('Thermodynamic', 'Pc', '$P_c$ only'),
              ('Electrostatics', 'full set', 'Electrostatic ($|q|$, $\\alpha$)'), ('Electrostatics', 'q', '$|q|$ only'),
              ('Electrostatics', 'alpha', '$\\alpha$ only')]
+    five = five_run_sets(R)
     rows = []
     for st, desc, label in order:
-        x = se[(se.set == st) & (se.descriptor == desc)].set_index('test_gas').loc[GASES].r2.to_numpy()
-        rows.append(f'{label} & 1 & ' + ' & '.join(f(v) for v in x) + f' & {f(x.mean())} \\\\')
+        if desc == 'full set':      # the whole set: mean of five runs (Comment 2.3)
+            x, runs = five[five.experiment == st].set_index('test_gas').loc[GASES].r2_mean.to_numpy(), 5
+        else:
+            x, runs = se[(se.set == st) & (se.descriptor == desc)].set_index('test_gas').loc[GASES].r2.to_numpy(), 1
+        rows.append(f'{label} & {runs} & ' + ' & '.join(f(v) for v in x) + f' & {f(x.mean())} \\\\')
     for key, label in [('d + Vd', 'Kinetic ($d$, $V_d$)'), ('d only', '$d$ only'), ('d + Pc', '$d$ + $P_c$$^{a}$')]:
         x = dpc[dpc.gas_input == key].set_index('test_gas').loc[GASES].r2_mean.to_numpy()
         rows.append(f'{label} & 5 & ' + ' & '.join(f(v) for v in x) + f' & {f(x.mean())} \\\\')

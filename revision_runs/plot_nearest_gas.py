@@ -8,7 +8,8 @@ The nearest-gas offset is the difference in mean log10 permeability between the
 held-out gas and its nearest training gas in the standardized descriptor space, over
 the 291 polymers measured for all six gases. The observed bias is the model's mean
 signed error on the held-out gas.
-  (a) the five descriptor sets, d alone and Vd alone (42 models)
+  (a) the five descriptor sets, d alone and Vd alone (42 models; five-run mean bias,
+      except Vd alone, which is one run)
   (b) every single descriptor except |q| (48 models)
 The d-only points are highlighted: for O2 and CO2 the model interpolates along d
 instead of copying the level of the nearest gas.
@@ -78,7 +79,7 @@ def main():
     p.add_argument('--out', default=None, help='default: <results>/figures/Figure_S_nearest_gas')
     a = p.parse_args()
     out = a.out or os.path.join(a.results, 'figures', 'Figure_S_nearest_gas')
-    sets = read(os.path.join(a.results, 'summary', 'nearest_gas_bias_R1.3.txt'))
+    sets = read(os.path.join(a.results, 'summary_seeds_sets', 'nearest_gas_bias_5run.txt'))
     single = read(os.path.join(a.results, 'summary_batch2', 'nearest_gas_single_descriptors.txt'))
     assert len(sets) == 42 and len(single) == 48, (len(sets), len(single))
 
