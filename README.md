@@ -76,6 +76,7 @@ instructions. This table is just the map.
 | `hyper_opt/` | Tune the model and evaluate it on one held-out gas (leave-one-gas-out). |
 | `hyper_opt/all_six_gases/` | Train on all six gases to produce the **pretrained model** used by `final_test/`. |
 | `active_learning/` | Ask which few extra measurements would improve the model most (two variants: ensemble and evidential). |
+| `tests/` | Unit and smoke tests of the descriptors, graphs, model, LOGO protocol and pretrained model (see **Tests** below). |
  
 **How the pieces fit together**
 - `hyper_opt/all_six_gases/` trains and saves the pretrained model
@@ -108,6 +109,32 @@ python final_test_evaluation.py
 This prints the evaluation metrics (R², Pearson r, etc.) and writes
 `inference_predictions_all.csv`. See `final_test/README.md` for what the output
 means, and the README inside each folder for the other workflows.
+
+---
+
+## Tests
+
+The tests in `tests/` check that the model and its components work as intended, without training
+a model: they run on a CPU in a few seconds.
+
+- **Gas descriptors**: the N2 critical pressure is 33.98 bar in every script, the descriptor table is
+  the same in every script, and each descriptor set gives a feature vector of the declared length.
+- **Polymer graphs**: shapes of the node and edge features, bonds stored in both directions, and the
+  dataset counts of the manuscript (3,454 permeability values from 715 polymers).
+- **Model**: the forward pass for each pooling type, late fusion (the polymer embedding does not
+  depend on the gas), and one backward pass that reaches every parameter.
+- **LOGO protocol**: the scalers are fitted on the training graphs only, and the inner
+  hyperparameter search rotates over the five training gases and never sees the held-out gas.
+- **Pretrained model**: the checkpoint in `final_test/` reproduces its saved predictions, and the
+  two-component entries follow the mixing rule (Eq. 19 of the paper).
+- **Shared code**: the copies of the featurization and model code in each folder are identical.
+
+From the repository root, with the `poly_net` environment active:
+
+```bash
+pip install pytest
+pytest
+```
  
 ---
  
