@@ -203,6 +203,12 @@ model **training, validation, and testing**. If you use it, please cite:
 }
 ```
  
+### Dataset mapping — `SI_dataset_mapping.csv`
+ 
+The SI data file of the paper, derived from the primary dataset above. It maps
+every experimental permeability value to its row in the source file and states
+whether it was used in this work or excluded, and why (see `data/README.md`).
+ 
 ### External test set (testing only) — `new_test_set.csv`
  
 This data is used **only for testing/evaluation**. The experimental permeability
