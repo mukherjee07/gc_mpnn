@@ -1,6 +1,9 @@
 # Runs the unit and smoke tests in tests/ on Linux and macOS with Python 3.10 and 3.11, with the
 # package versions of environment.yml, and writes a results table to each job's summary page.
 # The two short training tests run here only (tests/test_training.py).
+# The macOS jobs do not decide the result of the run: GitHub's hosted macOS runners are sometimes not
+# available, and a job that never gets a runner fails after ~15 min without running a test. A macOS job
+# that runs and fails still shows as failed in the job list.
 name: tests
 
 on:
@@ -12,6 +15,7 @@ jobs:
   pytest:
     name: pytest (${{ matrix.os }}, Python ${{ matrix.python }})
     runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     strategy:
       fail-fast: false
       matrix:
