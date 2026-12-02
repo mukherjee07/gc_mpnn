@@ -133,9 +133,10 @@ def parity(ax, t, hc, lo, hi):
     if len(c):   # polymer-silver salt complexes: open triangles, left out of the metrics
         ax.scatter(c.y_true_log10, c.y_pred_log10, marker='^', facecolors='white', s=MARKER_SIZE,
                    edgecolors=HC_COLORS[hc], linewidths=3.0, zorder=4)
-    ax.plot([lo, hi], [lo, hi], '--', color='black', lw=1.6, zorder=2)
+    line, = ax.plot([lo, hi], [lo, hi], '--', color='black', lw=1.6, zorder=2)
     ax.set_xlim(lo, hi)
     ax.set_ylim(lo, hi)
+    return line
 
 
 def annotate(ax, lines):
@@ -145,6 +146,56 @@ def annotate(ax, lines):
     for y, s in zip([0.85, 0.76, 0.67], lines[1:]):
         ax.text(0.05, y, s, transform=ax.transAxes, fontsize=ANNOT_SIZE, color='k',
                 va='top', ha='left')
+
+
+FIVE_RUN_SIZE = SUB_SIZE   # relative to the R2 and r labels as in the revised Figure 5 (18 to 22)
+
+
+def five_run(ax, lines, t):
+    """Five-run values inside the panel, right-aligned in the lower-right corner (below the parity
+    line), as in the revised Figure 5 (line spacing 1.3). The lines are drawn one by one from the
+    bottom, so that each can be checked against the points. Returns the text objects and the number
+    of points that a line covers (with a 2-pixel margin)."""
+    fig = ax.figure
+    fig.canvas.draw()
+    step = FIVE_RUN_SIZE * 1.3 * fig.dpi / 72 / ax.get_window_extent().height
+    objs = [ax.text(0.95, 0.05 + k * step, s, transform=ax.transAxes, fontsize=FIVE_RUN_SIZE,
+                    ha='right', va='bottom', zorder=5) for k, s in enumerate(reversed(lines))]
+    fig.canvas.draw()
+    xy = ax.transData.transform(np.c_[t.y_true_log10, t.y_pred_log10])
+    r = (MARKER_SIZE ** 0.5) / 2 * fig.dpi / 72 + 2      # marker radius in pixels, plus a margin
+    n = 0
+    for o in objs:
+        b = o.get_window_extent()
+        n += int(((xy[:, 0] + r > b.x0) & (xy[:, 0] - r < b.x1) &
+                  (xy[:, 1] + r > b.y0) & (xy[:, 1] - r < b.y1)).sum())
+    return objs, n
+
+
+def place_five_run(groups, step=0.04, max_steps=25):
+    """Draw the five-run text in every panel. `groups` lists the panels that share one axis range,
+    each panel as (ax, parity line, text lines, plotted rows). Where the text would cover a point
+    (the underpredicted points of some panels lie in the lower-right corner), the lower limit of both
+    axes of that group is lowered in steps of `step` of the range, so the panel stays square and the
+    points move up, clear of the text. Returns the number of steps taken for each group."""
+    taken = []
+    for panels in groups:
+        lo, hi = panels[0][0].get_xlim()
+        for k in range(max_steps + 1):
+            drawn = [five_run(ax, lines, t) for ax, _, lines, t in panels]
+            if sum(n for _, n in drawn) == 0 or k == max_steps:
+                break
+            for objs, _ in drawn:
+                for o in objs:
+                    o.remove()
+            lo -= step * (hi - lo)
+            for ax, line, _, _ in panels:
+                ax.set_xlim(lo, hi)
+                ax.set_ylim(lo, hi)
+                line.set_data([lo, hi], [lo, hi])
+        assert sum(n for _, n in drawn) == 0, 'the five-run text still covers a point'
+        taken.append(k)
+    return taken
 
 
 def save(fig, out):
@@ -158,23 +209,23 @@ def main_figure(src, summ, inp, out):
     d = load(src[inp][42])
     fig, axes = plt.subplots(2, 3, figsize=(3 * PANEL[0], 2 * PANEL[1]))
     fig.patch.set_facecolor('white')
+    groups = []
     for idx, hc in enumerate(HC):
         ax = axes.flat[idx]
         t = test_rows(d, hc)
         n = t[~t.complex]
         m = metrics(n.y_true_log10.to_numpy(), n.y_pred_log10.to_numpy())
-        parity(ax, t, hc, *limits([t]))
+        line = parity(ax, t, hc, *limits([t]))
+        s = summ.loc[(inp, hc)]
+        groups.append([(ax, line, ['Mean of 5 runs:', f'$R^2 = {s.r2_mean:.2f} \\pm {s.r2_sd:.2f}$',
+                                   f'MAE = {s.mae_mean:.2f}'], t)])
         annotate(ax, [GAS_LABEL[hc], f"$R^2 = {m['r2']:.3f}$", f"$r = {m['r']:.3f}$",
                       f'({SHORT_TEX[inp]})'])
         ax.set_xlabel(XLABEL, fontsize=LABEL_SIZE, labelpad=6)
         ax.set_ylabel(YLABEL, fontsize=LABEL_SIZE, labelpad=6)
         style(ax)
-        s = summ.loc[(inp, hc)]
         print(f"{inp}, seed 42, {hc}: R2 {m['r2']:.3f} r {m['r']:.3f}; five runs "
               f"{s.r2_mean:.3f} +/- {s.r2_sd:.3f}")
-        # Five-run values above the panel, so they never cover a point
-        ax.set_title(f"Mean of 5 runs:\n$R^2 = {s.r2_mean:.2f} \\pm {s.r2_sd:.2f}$, "
-                     f"MAE = {s.mae_mean:.2f}", fontsize=SUB_SIZE, pad=8)
     leg = axes.flat[5]
     leg.axis('off')
     ms = MARKER_SIZE ** 0.5
@@ -184,6 +235,9 @@ def main_figure(src, summ, inp, out):
                                label='Polymer–silver salt\ncomplexes (not included\nin the metrics)')],
                loc='center', fontsize=SUB_SIZE, frameon=False, labelspacing=1.2)
     fig.tight_layout(pad=2.0, h_pad=3.0, w_pad=2.5)
+    # after the layout, so that the overlap check sees the final axes
+    for hc, k in zip(HC, place_five_run(groups)):
+        print(f'  {inp}, {hc}: lower axis limit lowered by {k} x 4% of the range for the five-run text')
     save(fig, out)
 
 
@@ -191,12 +245,17 @@ def si_figure(src, summ, out):
     data = {inp: load(src[inp][42]) for inp in INPUTS}
     fig, axes = plt.subplots(len(INPUTS), len(HC), figsize=(len(HC) * PANEL[0], len(INPUTS) * PANEL[1]))
     fig.patch.set_facecolor('white')
+    groups = []
     for j, hc in enumerate(HC):
         ts = {inp: test_rows(data[inp], hc) for inp in INPUTS}
         lo, hi = limits(list(ts.values()))       # same range in each column
+        groups.append([])
         for i, inp in enumerate(INPUTS):
             ax = axes[i, j]
-            parity(ax, ts[inp], hc, lo, hi)
+            line = parity(ax, ts[inp], hc, lo, hi)
+            s = summ.loc[(inp, hc)]
+            groups[-1].append((ax, line, ['Mean of 5 runs:', f'$R^2 = {s.r2_mean:.2f} \\pm {s.r2_sd:.2f}$',
+                                          f'bias = {s.bias_mean:+.2f}'], ts[inp]))
             annotate(ax, [GAS_LABEL[hc], INPUT_TEX[inp]])
             # labels as in the original 1 x 5 version (Figure_8.ipynb, cell 1): x on every panel,
             # y on the first column only
@@ -204,10 +263,9 @@ def si_figure(src, summ, out):
             if j == 0:
                 ax.set_ylabel(YLABEL, fontsize=LABEL_SIZE, labelpad=6)
             style(ax)
-            s = summ.loc[(inp, hc)]
-            ax.set_title(f"$R^2 = {s.r2_mean:.2f} \\pm {s.r2_sd:.2f}$, bias = {s.bias_mean:+.2f}",
-                         fontsize=SUB_SIZE, pad=8)
     fig.tight_layout(pad=2.0, h_pad=3.0, w_pad=2.5)
+    for hc, k in zip(HC, place_five_run(groups)):
+        print(f'  SI column {hc}: lower axis limit lowered by {k} x 4% of the range for the five-run text')
     save(fig, out)
 
 
