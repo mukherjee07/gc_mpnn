@@ -26,6 +26,7 @@ import os
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import matplotlib.ticker as ticker
 from matplotlib.lines import Line2D
 import numpy as np
 import pandas as pd
@@ -44,7 +45,6 @@ INPUT_TEX = {'d + Vd': r'$d$ + $V_d$ (Kinetic)', 'd only': r'$d$ only',
 SHORT_TEX = {'d + Vd': 'Kinetic', 'Vd only': r'$V_d$ only'}
 TAGS = {'d + Vd': 'Kinetic', 'd only': 'Kinetic_d', 'Vd only': 'Kinetic_Vd', 'd + Pc': 'Kinetic_d_Pc'}
 SEEDS = [42, 1, 2, 3, 4]
-SPINE = '#2d3436'
 
 
 def sources(R):
@@ -91,96 +91,124 @@ def levels(src):
     return pd.DataFrame(rows)
 
 
-def style(ax, fs):
-    ax.tick_params(axis='both', labelsize=fs, direction='in', length=5, width=2,
-                   top=True, right=True)
-    for sp in ax.spines.values():
-        sp.set_linewidth(2.5)
-        sp.set_color(SPINE)
+# Plot style of the original hydrocarbon figure (Figures/7/Figure_8.ipynb, cell 0), as written there
+GAS_LABEL = {'C2H4': r'$\mathbf{C_2H_4}$', 'C2H6': r'$\mathbf{C_2H_6}$', 'C3H6': r'$\mathbf{C_3H_6}$',
+             'C3H8': r'$\mathbf{C_3H_8}$', 'n-C4H10': r'$n$-$\mathbf{C_4H_{10}}$'}
+SPINE_COLOR = '#2d3436'
+LABEL_SIZE = 21
+TICK_SIZE = 21
+ANNOT_SIZE = 22
+SUB_SIZE = 18
+MARKER_SIZE = 250
+ALPHA = 1.00
+SPINE_LW = 3.0
+PANEL = (16 / 3, 11 / 2)          # panel size of the original 2 x 3 figure (16 x 11 in)
+XLABEL = r'Experimental $p_i$ (log Barrer)'
+YLABEL = r'Predicted $p_i$ (log Barrer)'
 
 
-def parity(ax, t, hc, lo, hi, s=90, lw=2.5):
+def style(ax):
+    ax.tick_params(axis='both', labelsize=TICK_SIZE, direction='in', length=4, width=1.2)
+    ax.xaxis.set_major_locator(ticker.MaxNLocator(5, integer=False))
+    ax.yaxis.set_major_locator(ticker.MaxNLocator(5, integer=False))
+    for spine in ax.spines.values():
+        spine.set_linewidth(SPINE_LW)
+        spine.set_color(SPINE_COLOR)
+    ax.set_facecolor('white')
+
+
+def limits(frames):
+    """Axis range of the original figure: symmetric padding around all plotted values."""
+    v = np.concatenate([np.r_[d.y_true_log10, d.y_pred_log10] for d in frames])
+    pad = 0.35 * (v.max() - v.min()) if v.max() != v.min() else 0.5
+    lo, hi = v.min() - pad * 0.35, v.max() + pad * 0.35
+    rng = hi - lo
+    return lo - rng * 0.05, hi + rng * 0.05
+
+
+def parity(ax, t, hc, lo, hi):
     n, c = t[~t.complex], t[t.complex]
-    ax.scatter(n.y_true_log10, n.y_pred_log10, s=s, alpha=0.85, color=HC_COLORS[hc],
-               edgecolors='black', linewidths=lw, zorder=2)
-    if len(c):
-        ax.scatter(c.y_true_log10, c.y_pred_log10, s=s, marker='^', facecolors='white',
-                   edgecolors=HC_COLORS[hc], linewidths=lw, zorder=3)
-    ax.plot([lo, hi], [lo, hi], ls='--', color='black', lw=1.5, zorder=1)
+    ax.scatter(n.y_true_log10, n.y_pred_log10, color=HC_COLORS[hc], alpha=ALPHA, s=MARKER_SIZE,
+               edgecolors='k', linewidths=3.0, zorder=3)
+    if len(c):   # polymer-silver salt complexes: open triangles, left out of the metrics
+        ax.scatter(c.y_true_log10, c.y_pred_log10, marker='^', facecolors='white', s=MARKER_SIZE,
+                   edgecolors=HC_COLORS[hc], linewidths=3.0, zorder=4)
+    ax.plot([lo, hi], [lo, hi], '--', color='black', lw=1.6, zorder=2)
     ax.set_xlim(lo, hi)
     ax.set_ylim(lo, hi)
 
 
-def limits(frames):
-    v = np.concatenate([np.r_[d.y_true_log10, d.y_pred_log10] for d in frames])
-    lo, hi = v.min(), v.max()
-    pad = 0.06 * (hi - lo)
-    return lo - pad, hi + pad
+def annotate(ax, lines):
+    """Gas label and the text below it, at the positions of the original figure."""
+    ax.text(0.05, 0.97, lines[0], transform=ax.transAxes, fontsize=ANNOT_SIZE + 1,
+            fontweight='bold', va='top', ha='left')
+    for y, s in zip([0.85, 0.76, 0.67], lines[1:]):
+        ax.text(0.05, y, s, transform=ax.transAxes, fontsize=ANNOT_SIZE, color='k',
+                va='top', ha='left')
+
+
+def save(fig, out):
+    fig.savefig(f'{out}.png', dpi=300, bbox_inches='tight', facecolor='white')
+    fig.savefig(f'{out}.pdf', bbox_inches='tight', facecolor='white')
+    plt.close(fig)
+    print(f'Wrote {out}.pdf/.png')
 
 
 def main_figure(src, summ, inp, out):
     d = load(src[inp][42])
-    fs = 18
-    fig, axes = plt.subplots(2, 3, figsize=(15, 9.5))
+    fig, axes = plt.subplots(2, 3, figsize=(3 * PANEL[0], 2 * PANEL[1]))
+    fig.patch.set_facecolor('white')
     for idx, hc in enumerate(HC):
         ax = axes.flat[idx]
         t = test_rows(d, hc)
         n = t[~t.complex]
         m = metrics(n.y_true_log10.to_numpy(), n.y_pred_log10.to_numpy())
         parity(ax, t, hc, *limits([t]))
-        style(ax, fs)
+        annotate(ax, [GAS_LABEL[hc], f"$R^2 = {m['r2']:.3f}$", f"$r = {m['r']:.3f}$",
+                      f'({SHORT_TEX[inp]})'])
+        ax.set_xlabel(XLABEL, fontsize=LABEL_SIZE, labelpad=6)
+        ax.set_ylabel(YLABEL, fontsize=LABEL_SIZE, labelpad=6)
+        style(ax)
         s = summ.loc[(inp, hc)]
-        ax.text(0.05, 0.89, HC_TEX[hc], transform=ax.transAxes, fontsize=fs + 2, fontweight='bold')
-        ax.text(0.05, 0.79, f"$R^2 = {m['r2']:.3f}$", transform=ax.transAxes, fontsize=fs)
-        ax.text(0.05, 0.70, f"$r = {m['r']:.3f}$", transform=ax.transAxes, fontsize=fs)
-        ax.text(0.05, 0.61, f'({SHORT_TEX[inp]})', transform=ax.transAxes, fontsize=fs - 2)
-        if idx % 3 == 0:
-            ax.set_ylabel(r'Predicted $p_i$ (log Barrer)', fontsize=fs)
-        if idx >= 2:
-            ax.set_xlabel(r'Experimental $p_i$ (log Barrer)', fontsize=fs)
         print(f"{inp}, seed 42, {hc}: R2 {m['r2']:.3f} r {m['r']:.3f}; five runs "
               f"{s.r2_mean:.3f} +/- {s.r2_sd:.3f}")
         # Five-run values above the panel, so they never cover a point
-        ax.set_title(f"5-run mean: $R^2 = {s.r2_mean:.2f} \\pm {s.r2_sd:.2f}$, "
-                     f"MAE = {s.mae_mean:.2f}", fontsize=fs - 4, pad=8)
+        ax.set_title(f"Mean of 5 runs:\n$R^2 = {s.r2_mean:.2f} \\pm {s.r2_sd:.2f}$, "
+                     f"MAE = {s.mae_mean:.2f}", fontsize=SUB_SIZE, pad=8)
     leg = axes.flat[5]
     leg.axis('off')
-    leg.legend(handles=[Line2D([], [], ls='', marker='o', ms=11, mfc='0.6', mec='black', mew=2,
-                               label='Homopolymers and copolymers'),
-                        Line2D([], [], ls='', marker='^', ms=12, mfc='white', mec='0.3', mew=2,
-                               label='Polymer–silver salt complexes\n(not included in the metrics)')],
-               loc='center', fontsize=fs - 4, frameon=False)
-    fig.tight_layout(w_pad=2.5)
-    for ext in ('pdf', 'png'):
-        fig.savefig(f'{out}.{ext}', dpi=300, bbox_inches='tight')
-    print(f'Wrote {out}.pdf/.png')
+    ms = MARKER_SIZE ** 0.5
+    leg.legend(handles=[Line2D([], [], ls='', marker='o', ms=ms, mfc='0.6', mec='k', mew=3.0,
+                               label='Homopolymers and\ncopolymers'),
+                        Line2D([], [], ls='', marker='^', ms=ms, mfc='white', mec='0.3', mew=3.0,
+                               label='Polymer–silver salt\ncomplexes (not included\nin the metrics)')],
+               loc='center', fontsize=SUB_SIZE, frameon=False, labelspacing=1.2)
+    fig.tight_layout(pad=2.0, h_pad=3.0, w_pad=2.5)
+    save(fig, out)
 
 
 def si_figure(src, summ, out):
     data = {inp: load(src[inp][42]) for inp in INPUTS}
-    fs = 13
-    fig, axes = plt.subplots(len(INPUTS), len(HC), figsize=(19, 15.5))
+    fig, axes = plt.subplots(len(INPUTS), len(HC), figsize=(len(HC) * PANEL[0], len(INPUTS) * PANEL[1]))
+    fig.patch.set_facecolor('white')
     for j, hc in enumerate(HC):
         ts = {inp: test_rows(data[inp], hc) for inp in INPUTS}
-        lo, hi = limits(list(ts.values()))
+        lo, hi = limits(list(ts.values()))       # same range in each column
         for i, inp in enumerate(INPUTS):
             ax = axes[i, j]
-            parity(ax, ts[inp], hc, lo, hi, s=45, lw=1.5)
-            style(ax, fs)
-            s = summ.loc[(inp, hc)]
-            ax.text(0.05, 0.88, HC_TEX[hc], transform=ax.transAxes, fontsize=fs + 1,
-                    fontweight='bold')
-            ax.text(0.05, 0.77, INPUT_TEX[inp], transform=ax.transAxes, fontsize=fs - 1)
-            ax.set_title(f"$R^2 = {s.r2_mean:.2f} \\pm {s.r2_sd:.2f}$, bias = {s.bias_mean:+.2f}",
-                         fontsize=fs - 1, pad=6)
+            parity(ax, ts[inp], hc, lo, hi)
+            annotate(ax, [GAS_LABEL[hc], INPUT_TEX[inp]])
+            # labels as in the original 1 x 5 version (Figure_8.ipynb, cell 1): x on every panel,
+            # y on the first column only
+            ax.set_xlabel(XLABEL, fontsize=LABEL_SIZE, labelpad=6)
             if j == 0:
-                ax.set_ylabel('Predicted $p_i$ (log Barrer)', fontsize=fs)
-            if i == len(INPUTS) - 1:
-                ax.set_xlabel('Experimental $p_i$ (log Barrer)', fontsize=fs)
-    fig.tight_layout()
-    for ext in ('pdf', 'png'):
-        fig.savefig(f'{out}.{ext}', dpi=300, bbox_inches='tight')
-    print(f'Wrote {out}.pdf/.png')
+                ax.set_ylabel(YLABEL, fontsize=LABEL_SIZE, labelpad=6)
+            style(ax)
+            s = summ.loc[(inp, hc)]
+            ax.set_title(f"$R^2 = {s.r2_mean:.2f} \\pm {s.r2_sd:.2f}$, bias = {s.bias_mean:+.2f}",
+                         fontsize=SUB_SIZE, pad=8)
+    fig.tight_layout(pad=2.0, h_pad=3.0, w_pad=2.5)
+    save(fig, out)
 
 
 def main():

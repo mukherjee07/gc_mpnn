@@ -55,15 +55,14 @@ def main():
         print(f'{g}: {len(orig)} residuals, {cls.nunique()} classes')
 
     # Show the same classes in every panel (at least 5 test samples for every gas), so that the
-    # class names under the bottom row apply to all six panels; the names carry no n, since
-    # the shaded bars show the number of test samples of each class in each panel
+    # class names under the bottom row apply to all six panels. As in the original figure, the
+    # names carry the number of test samples of the bottom-row panels (O2 and N2); the shaded
+    # bars show it for every panel.
     common = [c for c in residuals_by_class[GASES[0]]
               if c not in ('Unmatched', 'Parse Error') and all(len(residuals_by_class[g][c]) >= 5 for g in GASES)]
     residuals_by_class = {g: {c: residuals_by_class[g][c] for c in common} for g in GASES}
     src3 = cell(a.notebook, 3)
-    for old, new in [('OUT_PDF = "residuals_by_polymer_class.pdf"', f'OUT_PDF = {a.out!r}'),
-                     ('n_labels = [f"{c}\\n(n={len(filtered[c])})" for c in sorted_classes]',
-                      'n_labels = list(sorted_classes)')]:
+    for old, new in [('OUT_PDF = "residuals_by_polymer_class.pdf"', f'OUT_PDF = {a.out!r}')]:
         assert src3.count(old) == 1, old
         src3 = src3.replace(old, new)
     ns3 = {'residuals_by_class': residuals_by_class, 'MIN_N': 5}
