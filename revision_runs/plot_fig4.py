@@ -4,8 +4,9 @@
 Revised Figure 4 (Comments 3.2, 3.3 and 3.10): held-out test R2 of every descriptor
 set for all six gases, with the corrected N2 critical pressure.
 
-Style of the original figure (Figures/2/Figure2.ipynb, cell 1): its rcParams, figure size,
-default (tab10) colour cycle, bar edges, error-bar style, grid, reference line and legend.
+Style of the poster version of the figure (Figures/2/Figure2.ipynb, cell 2, Figure_4_poster.pdf):
+its rcParams, figure size, default (tab10) colour cycle, bar edges, error-bar style, grid, reference
+line, and the legend above the axes with the descriptors of each set in its label.
 Changes in content:
   - every set is shown for all six gases, and each mean is over the same six gases;
   - Thermodynamic, Thermo + Kinetic and Full use the corrected N2 Pc (33.98 bar);
@@ -34,13 +35,14 @@ GAS_TEX = {'He': 'He', 'H2': r'H$_2$', 'N2': r'N$_2$', 'O2': r'O$_2$',
            'CH4': r'CH$_4$', 'CO2': r'CO$_2$'}
 # experiment in descriptor_sets_5run.csv or gas_input in d_pc_logo.csv -> legend label, colour
 # legend label; colours are the default cycle of the original notebook (C0-C5), then C6, C7
-SETS = {
-    'Thermodynamic':      'Thermodynamic',
-    'Kinetic':            'Kinetic',
-    'Thermo_and_Kinetic': 'Thermo + Kinetic',
-    'Electrostatics':     'Electrostatics',
-    'Full':               'All above',
-    'OneHot':             'One Hot Encoder',
+SETS = {   # labels as in the poster version (descriptor_map of cell 2)
+    'Thermodynamic':      r'Thermodynamic ($T_c$, $P_c$, $\omega$, '
+                          r'$\sigma_{\mathrm{LJ}}$, $\epsilon_{\mathrm{LJ}}$)',
+    'Kinetic':            r'Kinetic ($d$, $V_d$)',
+    'Thermo_and_Kinetic': r'Thermo + Kinetic',
+    'Electrostatics':     r'Electrostatics ($|q|$, $\alpha$)',
+    'Full':               r'All above',
+    'OneHot':             r'One Hot Encoder',
     'd only':             r'$d$ only',
     'd + Pc':             r'$d$ + $P_c$',
 }
@@ -52,6 +54,7 @@ def main():
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--results', required=True)
     p.add_argument('--out', default=None, help='default: <results>/figures/Figure_4_revised')
+    p.add_argument('--height', type=float, default=10.75, help='figure height in inches (default 10.75)')
     a = p.parse_args()
     out = a.out or os.path.join(a.results, 'figures', 'Figure_4_revised')
 
@@ -66,21 +69,23 @@ def main():
     print(r2.round(3))
     print('means:', r2.mean().round(3).to_dict())
 
-    # rcParams of the original figure (Figures/2/Figure2.ipynb, cell 1); the original PDF is set in
-    # Computer Modern Roman (serif), which the notebook session had active
+    # rcParams of the poster version (Figures/2/Figure2.ipynb, cell 2), with the default sans-serif
+    # text font under usetex, as in Figure_4_poster.pdf
     mpl.rcParams.update({
-        'text.usetex': True, 'font.family': 'serif',
+        'text.usetex': True,
         'axes.labelsize': 36, 'axes.titlesize': 28,
-        'xtick.labelsize': 32, 'ytick.labelsize': 32,
-        'legend.fontsize': 28, 'legend.title_fontsize': 28,
+        'xtick.labelsize': 30, 'ytick.labelsize': 30,
+        'legend.fontsize': 20, 'legend.title_fontsize': 25,
         'axes.linewidth': 2, 'xtick.major.width': 2.0, 'ytick.major.width': 2.0,
         'xtick.direction': 'in', 'ytick.direction': 'in',
         'savefig.dpi': 1600,
     })
-    fig, ax = plt.subplots(figsize=(16, 7))
+    # the poster's 12 x 10 in, made taller for the fourth legend row (8 sets instead of 6), so that the
+    # axes keep the height they have in the poster (~3.9 in)
+    fig, ax = plt.subplots(figsize=(12, a.height))
     x = np.arange(len(GASES) + 1)
     n = len(SETS)
-    w = 0.12 * 6 / n          # the original 0.12 for six sets, so each group keeps its width
+    w = 0.115 * 6 / n         # the poster's 0.115 for six sets, so each group keeps its width
     lows, highs = [], []
     err_kw = {'elinewidth': 1.8, 'ecolor': 'black', 'capsize': 4, 'capthick': 1.8}
     for i, (key, label) in enumerate(SETS.items()):
@@ -100,13 +105,18 @@ def main():
     ax.set_xlabel('Held-out gas', labelpad=18)
     # the original limits (min(-0.35, lowest bar - 0.05) to 1.08), extended to the error bars
     ax.set_ylim(min(-0.35, min(lows) - 0.05), max(1.08, max(highs) + 0.02))
+    ax.yaxis.set_major_locator(mpl.ticker.MultipleLocator(0.5))   # the poster's ticks (0.0, 0.5, 1.0)
     ax.set_axisbelow(True)
     ax.grid(axis='y', linestyle='--', linewidth=1.5, alpha=0.8)
     ax.grid(axis='x', linestyle='--', linewidth=1.5, alpha=0.8)
-    ax.legend(title='Descriptor Set', bbox_to_anchor=(1.02, 1), loc='upper left', frameon=False)
-    plt.tight_layout()
-    fig.savefig(f'{out}.pdf', bbox_inches='tight')
-    fig.savefig(f'{out}.png', dpi=300, bbox_inches='tight')
+    # legend centred above the axes in two columns, as in the poster version (now 4 rows for 8 sets)
+    ax.legend(title='Descriptor Set', loc='lower center', bbox_to_anchor=(0.5, 1.025), ncol=2,
+              frameon=False, fontsize=28, title_fontsize=25, columnspacing=1.5,
+              handletextpad=0.6, handlelength=1.4, borderaxespad=0.0)
+    plt.tight_layout(rect=[0, 0, 1, 0.78])
+    fig.savefig(f'{out}.pdf', bbox_inches='tight', facecolor='white')
+    fig.savefig(f'{out}.png', dpi=300, bbox_inches='tight', facecolor='white')
+    print(f'axes {ax.get_position().height * fig.get_figheight():.2f} x {ax.get_position().width * fig.get_figwidth():.2f} in (poster: 3.87 x 9.28)')
     print(f'Wrote {out}.pdf and {out}.png')
 
 
