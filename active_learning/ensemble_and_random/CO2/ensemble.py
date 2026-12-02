@@ -455,7 +455,7 @@ def train_single_member(member_id: int, train_pool_raw, test_raw,
 
     # For full pool: we need a separate target scaler fitted on the full pool
     _, full_pool_raw_y, y_sc_pool = scale_targets(boot_train_raw, train_pool_raw)
-    full_pool_sc2, _ = standardize_features(train_y, full_pool_raw_y)
+    _, full_pool_sc2 = standardize_features(train_y, full_pool_raw_y)   # the full pool, not the bootstrap sample
     full_pool_loader2 = DataLoader(full_pool_sc2, batch_size=hp['batch_size'],
                                    shuffle=False, num_workers=NUM_WORKERS,
                                    pin_memory=PIN_MEMORY)
