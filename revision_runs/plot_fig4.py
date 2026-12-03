@@ -6,8 +6,8 @@ set for all six gases, with the corrected N2 critical pressure.
 
 Style of the poster version of the figure (Figures/2/Figure2.ipynb, cell 2, Figure_4_poster.pdf):
 its rcParams, default (tab10) colour cycle, bar edges, error-bar style, grid, reference line, and
-the descriptors of each set in its legend label. The legend sits to the right of the axes in one
-column (the poster has it above in two columns), so that the axes can be taller and fill the width.
+the descriptors of each set in its legend label, and the legend above the axes in two columns. The
+figure is wider than the poster's, so that the axes span the full text width.
 Changes in content:
   - every set is shown for all six gases, and each mean is over the same six gases;
   - Thermodynamic, Thermo + Kinetic and Full use the corrected N2 Pc (33.98 bar);
@@ -56,7 +56,7 @@ def main():
     p.add_argument('--results', required=True)
     p.add_argument('--out', default=None, help='default: <results>/figures/Figure_4_revised')
     p.add_argument('--width', type=float, default=21.0, help='figure width in inches (default 21)')
-    p.add_argument('--height', type=float, default=8.0, help='figure height in inches (default 8)')
+    p.add_argument('--height', type=float, default=8.0, help='height of the axes area in inches (default 8; the legend adds to it)')
     a = p.parse_args()
     out = a.out or os.path.join(a.results, 'figures', 'Figure_4_revised')
 
@@ -72,17 +72,18 @@ def main():
     print('means:', r2.mean().round(3).to_dict())
 
     # rcParams of the poster version (Figures/2/Figure2.ipynb, cell 2), with the default sans-serif
-    # text font under usetex, as in Figure_4_poster.pdf
+    # text font under usetex, as in Figure_4_poster.pdf; the label, tick and legend sizes are larger than
+    # the poster's (36, 30, 28 and 25 pt), at the authors' request, and the legend title matches its labels
     mpl.rcParams.update({
         'text.usetex': True,
-        'axes.labelsize': 36, 'axes.titlesize': 28,
-        'xtick.labelsize': 30, 'ytick.labelsize': 30,
-        'legend.fontsize': 20, 'legend.title_fontsize': 25,
+        'axes.labelsize': 56, 'axes.titlesize': 28,
+        'xtick.labelsize': 48, 'ytick.labelsize': 48,
+        'legend.fontsize': 48, 'legend.title_fontsize': 48,
         'axes.linewidth': 2, 'xtick.major.width': 2.0, 'ytick.major.width': 2.0,
         'xtick.direction': 'in', 'ytick.direction': 'in',
         'savefig.dpi': 1600,
     })
-    # wider than the poster's 12 x 10 in, to hold the legend to the right of the axes
+    # wider than the poster's 12 x 10 in, so that the axes span the full text width (legend above)
     fig, ax = plt.subplots(figsize=(a.width, a.height))
     x = np.arange(len(GASES) + 1)
     n = len(SETS)
@@ -103,20 +104,22 @@ def main():
     ax.set_xticks(x)
     ax.set_xticklabels(['Mean'] + [GAS_TEX[g] for g in GASES])
     ax.set_ylabel(r'Held-out test $R^2$')
-    ax.set_xlabel('Held-out gas', labelpad=18)
+    ax.set_xlabel('Held-out gas', labelpad=24)
     # the original limits (min(-0.35, lowest bar - 0.05) to 1.08), extended to the error bars
     ax.set_ylim(min(-0.35, min(lows) - 0.05), max(1.08, max(highs) + 0.02))
     ax.yaxis.set_major_locator(mpl.ticker.MultipleLocator(0.5))   # the poster's ticks (0.0, 0.5, 1.0)
     ax.set_axisbelow(True)
     ax.grid(axis='y', linestyle='--', linewidth=1.5, alpha=0.8)
     ax.grid(axis='x', linestyle='--', linewidth=1.5, alpha=0.8)
-    # legend to the right of the axes, in one column
-    ax.legend(title='Descriptor Set', loc='center left', bbox_to_anchor=(1.015, 0.5), ncol=1,
-              frameon=False, fontsize=28, title_fontsize=25,
-              handletextpad=0.6, handlelength=1.4, borderaxespad=0.0)
+    # legend centred above the axes in two columns (4 rows for 8 sets); with the long Thermodynamic label,
+    # two columns allow larger text than three within the width of the axes
+    leg = ax.legend(title='Descriptor Set', loc='lower center', bbox_to_anchor=(0.5, 1.02), ncol=2,
+                    frameon=False, fontsize=48, title_fontsize=48, columnspacing=2.0,
+                    handletextpad=0.6, handlelength=1.4, borderaxespad=0.0)
+    leg.set_in_layout(False)   # the axes keep the figure size; the saved bbox grows to hold the legend
     plt.tight_layout()
-    fig.savefig(f'{out}.pdf', bbox_inches='tight', facecolor='white')
-    fig.savefig(f'{out}.png', dpi=300, bbox_inches='tight', facecolor='white')
+    fig.savefig(f'{out}.pdf', bbox_inches='tight', bbox_extra_artists=[leg], facecolor='white')
+    fig.savefig(f'{out}.png', dpi=300, bbox_inches='tight', bbox_extra_artists=[leg], facecolor='white')
     print(f'axes {ax.get_position().height * fig.get_figheight():.2f} x {ax.get_position().width * fig.get_figwidth():.2f} in (poster: 3.87 x 9.28)')
     print(f'Wrote {out}.pdf and {out}.png')
 
