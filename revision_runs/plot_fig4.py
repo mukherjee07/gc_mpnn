@@ -5,8 +5,9 @@ Revised Figure 4 (Comments 3.2, 3.3 and 3.10): held-out test R2 of every descrip
 set for all six gases, with the corrected N2 critical pressure.
 
 Style of the poster version of the figure (Figures/2/Figure2.ipynb, cell 2, Figure_4_poster.pdf):
-its rcParams, figure size, default (tab10) colour cycle, bar edges, error-bar style, grid, reference
-line, and the legend above the axes with the descriptors of each set in its label.
+its rcParams, default (tab10) colour cycle, bar edges, error-bar style, grid, reference line, and
+the descriptors of each set in its legend label. The legend sits to the right of the axes in one
+column (the poster has it above in two columns), so that the axes can be taller and fill the width.
 Changes in content:
   - every set is shown for all six gases, and each mean is over the same six gases;
   - Thermodynamic, Thermo + Kinetic and Full use the corrected N2 Pc (33.98 bar);
@@ -54,7 +55,8 @@ def main():
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--results', required=True)
     p.add_argument('--out', default=None, help='default: <results>/figures/Figure_4_revised')
-    p.add_argument('--height', type=float, default=10.75, help='figure height in inches (default 10.75)')
+    p.add_argument('--width', type=float, default=21.0, help='figure width in inches (default 21)')
+    p.add_argument('--height', type=float, default=8.0, help='figure height in inches (default 8)')
     a = p.parse_args()
     out = a.out or os.path.join(a.results, 'figures', 'Figure_4_revised')
 
@@ -80,9 +82,8 @@ def main():
         'xtick.direction': 'in', 'ytick.direction': 'in',
         'savefig.dpi': 1600,
     })
-    # the poster's 12 x 10 in, made taller for the fourth legend row (8 sets instead of 6), so that the
-    # axes keep the height they have in the poster (~3.9 in)
-    fig, ax = plt.subplots(figsize=(12, a.height))
+    # wider than the poster's 12 x 10 in, to hold the legend to the right of the axes
+    fig, ax = plt.subplots(figsize=(a.width, a.height))
     x = np.arange(len(GASES) + 1)
     n = len(SETS)
     w = 0.115 * 6 / n         # the poster's 0.115 for six sets, so each group keeps its width
@@ -109,11 +110,11 @@ def main():
     ax.set_axisbelow(True)
     ax.grid(axis='y', linestyle='--', linewidth=1.5, alpha=0.8)
     ax.grid(axis='x', linestyle='--', linewidth=1.5, alpha=0.8)
-    # legend centred above the axes in two columns, as in the poster version (now 4 rows for 8 sets)
-    ax.legend(title='Descriptor Set', loc='lower center', bbox_to_anchor=(0.5, 1.025), ncol=2,
-              frameon=False, fontsize=28, title_fontsize=25, columnspacing=1.5,
+    # legend to the right of the axes, in one column
+    ax.legend(title='Descriptor Set', loc='center left', bbox_to_anchor=(1.015, 0.5), ncol=1,
+              frameon=False, fontsize=28, title_fontsize=25,
               handletextpad=0.6, handlelength=1.4, borderaxespad=0.0)
-    plt.tight_layout(rect=[0, 0, 1, 0.78])
+    plt.tight_layout()
     fig.savefig(f'{out}.pdf', bbox_inches='tight', facecolor='white')
     fig.savefig(f'{out}.png', dpi=300, bbox_inches='tight', facecolor='white')
     print(f'axes {ax.get_position().height * fig.get_figheight():.2f} x {ax.get_position().width * fig.get_figwidth():.2f} in (poster: 3.87 x 9.28)')
